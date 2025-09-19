@@ -1,0 +1,872 @@
+   /* Styles for the "Manually add a user" and "Remove a user" buttons */
+   .status-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 20px;
+}
+
+.status-box {
+    width: 20px;
+    height: 20px;
+    background-color: #FFD700;
+    border-radius: 5px;
+    margin-right: 10px;
+    display: flex;
+    align-items: center;
+}
+
+.status-text {
+    display: inline-block;
+    margin-right: 20px;
+}
+
+.add-user-btn {
+    background-color: #4CAF50;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.add-user-btn:hover {
+    background-color: #45a049;
+}
+
+.remove-user-btn {
+    background-color: #FF6347;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 16px;
+    margin-left: 10px;
+}
+
+.remove-user-btn:hover {
+    background-color: #e44e35;
+}
+
+.manual-popup {
+    display: none;
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    background-color: white;
+    padding: 20px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    z-index: 1001;
+    border-radius: 10px;
+    width: 300px;
+}
+
+.manual-popup.active {
+    display: block;
+}
+
+.manual-popup h3 {
+    margin-top: 0;
+    font-size: 18px;
+    text-align: center;
+}
+
+.manual-popup label {
+    font-size: 14px;
+    margin-bottom: 5px;
+    display: block;
+}
+
+.manual-popup select,
+.manual-popup input[type="text"] {
+    width: calc(100% - 20px);
+    padding: 10px;
+    margin-bottom: 15px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+.manual-popup input[type="submit"],
+.manual-popup button.cancel-btn {
+    width: 48%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 14px;
+    margin-right: 2%;
+    box-sizing: border-box;
+}
+
+.manual-popup button.cancel-btn {
+    margin-right: 0;
+    background-color: #FF6347;
+    color: white;
+    cursor: pointer;
+    border: none;
+}
+
+.manual-popup .button-container {
+    display: flex;
+    justify-content: space-between;
+}
+
+.manual-popup input[type="submit"]:hover {
+    background-color: #45a049;
+}
+
+.manual-popup button.cancel-btn:hover {
+    background-color: #e44e35;
+}
+
+.snackbar {
+    visibility: hidden;
+    min-width: 250px;
+    margin-left: -125px;
+    background-color: #333;
+    color: #fff;
+    text-align: center;
+    border-radius: 2px;
+    padding: 16px;
+    position: fixed;
+    z-index: 1002;
+    left: 50%;
+    bottom: 30px;
+    margin-bottom: 40px;
+    font-size: 17px;
+}
+
+.snackbar.show {
+    visibility: visible;
+    animation: fadeInOut 3s ease-in-out;
+}
+
+@keyframes fadeInOut {
+    0% {
+        bottom: 0;
+        opacity: 0;
+    }
+
+    30% {
+        bottom: 30px;
+        opacity: 1;
+    }
+
+    70% {
+        bottom: 30px;
+        opacity: 1;
+    }
+
+    100% {
+        bottom: 0;
+        opacity: 0;
+    }
+}
+
+/* Confirmation Dialog */
+.confirm-dialog {
+    display: none;
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    background-color: #fff;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    z-index: 1001;
+    width: 550px;
+    text-align: center;
+}
+
+.confirm-dialog.active {
+    display: block;
+}
+
+.confirm-dialog h3 {
+    font-size: 18px;
+    margin-bottom: 20px;
+}
+
+.confirm-dialog .button-container {
+    display: flex;
+    justify-content: space-between;
+}
+
+.confirm-dialog button {
+    width: 48%;
+    padding: 10px;
+    border-radius: 5px;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.confirm-dialog .confirm-btn {
+    background-color: #4CAF50;
+    color: white;
+}
+
+.confirm-dialog .confirm-btn:hover {
+    background-color: #45a049;
+}
+
+.confirm-dialog .cancel-btn {
+    background-color: #FF6347;
+    color: white;
+}
+
+.confirm-dialog .cancel-btn:hover {
+    background-color: #e44e35;
+}
+
+/* Overlay to block interaction when offline */
+.overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.85);
+    z-index: 1002;
+    text-align: center;
+    color: #ffffff;
+    font-size: 26px;
+    padding-top: 15%;
+    font-family: 'Inter', sans-serif;
+    line-height: 1.5;
+}
+
+.overlay.active {
+    display: block;
+}
+
+
+
+/*        */
+html, body {
+    overflow: hidden;
+}
+
+.profile-img {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-right: 10px;
+    margin-top: 8px;
+}
+
+/* Updated CSS for popup content */
+.popup-body {
+    padding: 10px; /* Add padding for better spacing */
+    margin-bottom: 10px; /* Space between multiple entries */
+    border-bottom: 1px solid #ddd; /* Optional: add a separator line */
+}
+
+.popup-text p {
+    margin: 5px 0; /* Space between each line of text */
+    font-size: 14px; /* Adjust font size for readability */
+    line-height: 1.4; /* Improve line spacing */
+}
+
+.popup-text {
+    flex: 1;
+    color: #fff;
+    font-size: 12px;
+    margin-bottom: 10px;
+}
+
+
+.popup-content {
+    position: relative;
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.button-container {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+}
+
+.approve-btn,
+.decline-btn {
+    background-color: #FFD700;
+    color: #002363;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    flex: 1;
+    margin: 0 5px;
+    text-align: center;
+}
+
+.approve-btn:hover,
+.decline-btn:hover {
+    background-color: #FFC107;
+}
+
+.decline-btn {
+    background-color: #FF6347;
+}
+
+.decline-btn:hover {
+    background-color: #FF4500;
+}
+
+
+
+/* Confirmation dialog styles */
+.confirm-dialog {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 1000;
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    width: 600px;
+    padding: 20px;
+    display: none;
+    text-align: center;
+}
+
+.confirm-dialog h3 {
+    color: #333;
+    margin-bottom: 20px;
+    font-size: 18px;
+}
+
+.confirm-dialog .dialog-buttons {
+    display: flex;
+    justify-content: space-between;
+}
+
+.confirm-dialog .confirm-btn,
+.confirm-dialog .cancel-btn {
+    background-color: #FFD700;
+    color: #002363;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    flex: 1;
+    margin: 0 5px;
+    text-align: center;
+}
+
+.confirm-dialog .confirm-btn:hover {
+    background-color: #FFC107;
+}
+
+.confirm-dialog .cancel-btn {
+    background-color: #FF6347;
+}
+
+.confirm-dialog .cancel-btn:hover {
+    background-color: #FF4500;
+}
+
+.confirm-dialog.show {
+    display: block;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.popup {
+    display: none;
+    position: absolute;
+    z-index: 1000;
+    width: 300px;
+    padding: 10px; /* Increase padding for better spacing */
+    background-color: #002363;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    border-radius: 10px;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+/* Show the popup when it's active */
+.popup.active {
+    display: block;
+    opacity: 1;
+}
+
+/* The popup content */
+.popup-content {
+    position: relative;
+    max-height: 400px; /* Limit the height of the popup */
+    overflow-y: auto; /* Enable vertical scrolling */
+}
+
+/* Webkit-based browsers (Chrome, Safari) */
+.popup-content::-webkit-scrollbar {
+    width: 12px; /* Slightly wider scrollbar for better visibility */
+}
+
+.popup-content::-webkit-scrollbar-track {
+    background: #002363; /* Match the scrollbar track with the popup background */
+    border-radius: 6px; /* Rounded corners for the track */
+}
+
+.popup-content::-webkit-scrollbar-thumb {
+    background: #FFD700; /* Match the thumb with the title color */
+    border-radius: 6px; /* Rounded corners for the thumb */
+    border: 3px solid #002363; /* Add a border to make the thumb stand out */
+}
+
+.popup-content::-webkit-scrollbar-thumb:hover {
+    background: #FFC107; /* Slightly lighter color on hover */
+}
+
+/* Firefox */
+.popup-content {
+    scrollbar-width: thin; /* Thin scrollbar */
+    scrollbar-color: #FFD700 #002363; /* Thumb and track colors */
+}
+
+/* Close button */
+.close-btn {
+    position: absolute;
+    top: -10px;
+    right: 10px;
+    font-size: 20px;
+    cursor: pointer;
+    color: #fff;
+}
+
+/* Popup title */
+.popup-title {
+    text-align: center;
+    color: #FFD700;
+    margin: 10px 0;
+    font-size: 20px; /* Adjust size if necessary */
+}
+
+/* Popup body */
+.popup-body {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 10px;
+    border-bottom: 1px solid #fff; /* Optional: Add a bottom border for separation */
+    padding-bottom: 10px; /* Ensure space below each request */
+}
+
+/* Popup image */
+.popup-image {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    margin-right: 15px;
+    padding: 10px;
+    flex-shrink: 0; /* Prevent image from shrinking */
+}
+
+/* Popup text */
+.popup-text {
+    flex: 1; /* Take up remaining space */
+    color: #fff;
+    font-size: 12px;
+    margin-bottom: 10px; /* Space below text for the button */
+}
+
+
+/* Owned lockers (yellow) */
+.locker-container .lockerL.owned .circle {
+    background-color: #FFD700;
+}
+
+/* Unoccupied lockers (blue) */
+.locker-container .lockerL.unoccupied .circle {
+    background-color: #002363;
+}
+
+/* Add padding to the right side of the locker container */
+.locker-container {
+    display: flex;
+    flex-wrap: wrap;
+    padding-right: 40px; /* Increase this value to add more space */
+    justify-content: space-between;
+}
+
+/* Apply margin-right to all lockers */
+.lockerL {
+    margin-right: 20px; /* Adjust this as needed */
+}
+
+/* Remove margin-right from the last locker in each row */
+.lockerL:nth-child(10n) {
+    margin-right: 0;
+}
+
+/* Style for the status containers */
+.status-container {
+    display: flex;
+    align-items: center;
+    justify-content: center; /* Ensure internal content is centered */
+    position: fixed;
+    bottom: 15px; /* Position the container 5px from the bottom */
+    left: 50%; /* Position from the left side */
+    transform: translateX(-50%); /* Center the container by shifting it left by 50% of its own width */
+    z-index: 1000; /* Ensures it's on top of other content */
+    margin-bottom: 10px;
+}
+
+
+/* Style for the occupied status box */
+.occupied-container {
+    display: flex; /* Use flex to align content side by side */
+    align-items: center; /* Aligns the text with the box vertically */
+    margin-right: 20px; /* Space between occupied and available containers */
+}
+
+.occupied-container .status-box {
+    background-color: #FFD700; /* Yellow color */
+}
+
+/* Style for the available status box */
+.available-container {
+    display: flex; /* Use flex to align content side by side */
+    align-items: center; /* Aligns the text with the box vertically */
+}
+
+.available-container .status-box {
+    background-color: #002363; /* Dark blue color */
+}
+
+/* Style for the status text */
+.status-text {
+    font-size: 18px;
+    margin: 0;
+    font-family: 'Inter', sans-serif; /* Matching font family */
+    color: inherit; /* Use inherited color based on the container */
+    margin-left: 10px; /* Space between the status box and text */
+    display: inline-flex; /* Ensure text is aligned beside the box */
+    align-items: center; /* Align text vertically center */
+}
+
+/* Style for the occupied status text */
+.occupied-container .status-text {
+    color: #000; /* Black color */
+}
+
+/* Style for the available status text */
+.available-container .status-text {
+    color: #000; /* White color */
+}
+
+
+body {
+    overflow-x: auto;
+    overflow-y: auto;
+    white-space: nowrap; /* Prevent text wrapping and enable horizontal scrolling */
+    margin: 0;
+    padding: 0;
+}
+
+.locker-container {
+    margin-left: 200px; /* Offset by the width of the card */
+    display: flex; /* Align lockers horizontally */
+    flex-wrap: nowrap; /* Prevent lockers from wrapping to the next line */
+    overflow-x: auto; /* Enable horizontal scrolling */
+    overflow-y: hidden; /* Hide vertical scrollbar if unnecessary */
+    white-space: nowrap; /* Ensure lockers stay in a single row */
+    height: 100vh; /* Match the height of the card if needed */
+    position: relative; /* Make sure it's positioned relative for proper stacking */
+    margin-right: 40px;
+    margin-left: 230px;
+
+}
+
+.lockerM {
+    position: absolute;
+    width: 86px;
+    height: 151px;
+    background-color: #EACB90;
+    z-index: 1;
+    border-radius: 5px;
+    transform: translate(0, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center; /* Center vertically in the available space */
+    z-index: 1;
+}
+
+.lockerM .label {
+    background-color: #BBA273;
+    color: #fff;
+    padding: 3px 14px;
+    margin-top: -100px;
+    text-align: center;
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+}
+
+.circle {
+    width: 55px;
+    height: 55px;
+    background-color: #002363; /* Blue color */
+    border-radius: 50%;
+    position: absolute;
+    top: 60%;
+    left: 50%;
+    transform: translate(-50%, -50%); /* Center the circle */
+    margin-bottom: 10px; /* Spacing between the circle and the label */
+}
+
+
+/* Lockers 1-9 */
+.lockerM#lockerM1 { top: 180px; left: 25px; }
+.lockerM#lockerM2 { top: 180px; left: 135px; }
+.lockerM#lockerM3 { top: 180px; left: 245px; }
+.lockerM#lockerM4 { top: 340px; left: 25px; }
+.lockerM#lockerM5 { top: 340px; left: 135px; }
+.lockerM#lockerM6 { top: 340px; left: 245px; }
+.lockerM#lockerM7 { top: 500px; left: 25px; }
+.lockerM#lockerM8 { top: 500px; left: 135px; }
+.lockerM#lockerM9 { top: 500px; left: 245px; }
+
+/* Add space after group 1-9 */
+.lockerM#lockerM10 { top: 180px; left: 455px; }
+.lockerM#lockerM11 { top: 180px; left: 565px; }
+.lockerM#lockerM12 { top: 180px; left: 675px; }
+.lockerM#lockerM13 { top: 340px; left: 455px; }
+.lockerM#lockerM14 { top: 340px; left: 565px; }
+.lockerM#lockerM15 { top: 340px; left: 675px; }
+.lockerM#lockerM16 { top: 500px; left: 455px; }
+.lockerM#lockerM17 { top: 500px; left: 565px; }
+.lockerM#lockerM18 { top: 500px; left: 675px; }
+
+/* Add space after group 10-18 */
+.lockerM#lockerM19 { top: 180px; left: 895px; }
+.lockerM#lockerM20 { top: 180px; left: 1005px; }
+.lockerM#lockerM21 { top: 180px; left: 1115px; }
+.lockerM#lockerM22 { top: 340px; left: 895px; }
+.lockerM#lockerM23 { top: 340px; left: 1005px; }
+.lockerM#lockerM24 { top: 340px; left: 1115px; }
+.lockerM#lockerM25 { top: 500px; left: 895px; }
+.lockerM#lockerM26 { top: 500px; left: 1005px; }
+.lockerM#lockerM27 { top: 500px; left: 1115px; }
+
+/* Add space after group 19-27 */
+.lockerM#lockerM28 { top: 180px; left: 1335px; }
+.lockerM#lockerM29 { top: 180px; left: 1445px; }
+.lockerM#lockerM30 { top: 180px; left: 1555px; }
+.lockerM#lockerM31 { top: 340px; left: 1335px; }
+.lockerM#lockerM32 { top: 340px; left: 1445px; }
+.lockerM#lockerM33 { top: 340px; left: 1555px; }
+.lockerM#lockerM34 { top: 500px; left: 1335px; }
+.lockerM#lockerM35 { top: 500px; left: 1445px; }
+.lockerM#lockerM36 { top: 500px; left: 1555px; }
+
+/* Add space after group 28-36 */
+.lockerM#lockerM37 { top: 180px; left: 1775px; }
+.lockerM#lockerM38 { top: 180px; left: 1885px; }
+.lockerM#lockerM39 { top: 180px; left: 1995px; }
+.lockerM#lockerM40 { top: 340px; left: 1775px; }
+.lockerM#lockerM41 { top: 340px; left: 1885px; }
+.lockerM#lockerM42 { top: 340px; left: 1995px; }
+.lockerM#lockerM43 { top: 500px; left: 1775px; }
+.lockerM#lockerM44 { top: 500px; left: 1885px; }
+.lockerM#lockerM45 { top: 500px; left: 1995px; }
+
+/* Add space after group 37-45 */
+.lockerM#lockerM46 { top: 180px; left: 2215px; }
+.lockerM#lockerM47 { top: 180px; left: 2325px; }
+.lockerM#lockerM48 { top: 180px; left: 2435px; }
+.lockerM#lockerM49 { top: 340px; left: 2215px; }
+.lockerM#lockerM50 { top: 340px; left: 2325px; }
+.lockerM#lockerM51 { top: 340px; left: 2435px; }
+.lockerM#lockerM52 { top: 500px; left: 2215px; }
+.lockerM#lockerM53 { top: 500px; left: 2325px; }
+.lockerM#lockerM54 { top: 500px; left: 2435px; }
+
+/* Add space after group 46-54 */
+.lockerM#lockerM55 { top: 180px; left: 2655px; }
+.lockerM#lockerM56 { top: 180px; left: 2765px; }
+.lockerM#lockerM57 { top: 180px; left: 2875px; }
+.lockerM#lockerM58 { top: 340px; left: 2655px; }
+.lockerM#lockerM59 { top: 340px; left: 2765px; }
+.lockerM#lockerM60 { top: 340px; left: 2875px; }
+.lockerM#lockerM61 { top: 500px; left: 2655px; }
+.lockerM#lockerM62 { top: 500px; left: 2765px; }
+.lockerM#lockerM63 { top: 500px; left: 2875px; }
+
+/* Add space after group 55-63 */
+.lockerM#lockerM64 { top: 180px; left: 3095px; }
+.lockerM#lockerM65 { top: 180px; left: 3205px; }
+.lockerM#lockerM66 { top: 180px; left: 3315px; }
+.lockerM#lockerM67 { top: 340px; left: 3095px; }
+.lockerM#lockerM68 { top: 340px; left: 3205px; }
+.lockerM#lockerM69 { top: 340px; left: 3315px; }
+.lockerM#lockerM70 { top: 500px; left: 3095px; }
+.lockerM#lockerM71 { top: 500px; left: 3205px; }
+.lockerM#lockerM72 { top: 500px; left: 3315px; }
+
+/* Add space after group 64-72 */
+.lockerM#lockerM73 { top: 180px; left: 3535px; }
+.lockerM#lockerM74 { top: 180px; left: 3645px; }
+.lockerM#lockerM75 { top: 180px; left: 3755px; }
+.lockerM#lockerM76 { top: 340px; left: 3535px; }
+.lockerM#lockerM77 { top: 340px; left: 3645px; }
+.lockerM#lockerM78 { top: 340px; left: 3755px; }
+.lockerM#lockerM79 { top: 500px; left: 3535px; }
+.lockerM#lockerM80 { top: 500px; left: 3645px; }
+.lockerM#lockerM81 { top: 500px; left: 3755px; }
+
+/* Add space after group 73-81 */
+.lockerM#lockerM82 { top: 180px; left: 3975px; }
+.lockerM#lockerM83 { top: 180px; left: 4085px; }
+.lockerM#lockerM84 { top: 180px; left: 4195px; }
+.lockerM#lockerM85 { top: 340px; left: 3975px; }
+.lockerM#lockerM86 { top: 340px; left: 4085px; }
+.lockerM#lockerM87 { top: 340px; left: 4195px; }
+.lockerM#lockerM88 { top: 500px; left: 3975px; }
+.lockerM#lockerM89 { top: 500px; left: 4085px; }
+.lockerM#lockerM90 { top: 500px; left: 4195px; }
+
+/* Add space after group 82-90 */
+.lockerM#lockerM91 { top: 180px; left: 4415px; }
+.lockerM#lockerM92 { top: 180px; left: 4525px; }
+.lockerM#lockerM93 { top: 180px; left: 4635px; }
+.lockerM#lockerM94 { top: 340px; left: 4415px; }
+.lockerM#lockerM95 { top: 340px; left: 4525px; }
+.lockerM#lockerM96 { top: 340px; left: 4635px; }
+.lockerM#lockerM97 { top: 500px; left: 4415px; }
+.lockerM#lockerM98 { top: 500px; left: 4525px; }
+.lockerM#lockerM99 { top: 500px; left: 4635px; }
+
+/* Add space after group 91-99 */
+.lockerM#lockerM100 { top: 180px; left: 4855px; }
+.lockerM#lockerM101 { top: 180px; left: 4965px; }
+.lockerM#lockerM102 { top: 180px; left: 5075px; }
+.lockerM#lockerM103 { top: 340px; left: 4855px; }
+.lockerM#lockerM104 { top: 340px; left: 4965px; }
+.lockerM#lockerM105 { top: 340px; left: 5075px; }
+.lockerM#lockerM106 { top: 500px; left: 4855px; }
+.lockerM#lockerM107 { top: 500px; left: 4965px; }
+.lockerM#lockerM108 { top: 500px; left: 5075px; }
+
+/* Add space after group 100-108 */
+.lockerM#lockerM109 { top: 180px; left: 5295px; }
+.lockerM#lockerM110 { top: 180px; left: 5405px; }
+.lockerM#lockerM111 { top: 180px; left: 5515px; }
+.lockerM#lockerM112 { top: 340px; left: 5295px; }
+.lockerM#lockerM113 { top: 340px; left: 5405px; }
+.lockerM#lockerM114 { top: 340px; left: 5515px; }
+.lockerM#lockerM115 { top: 500px; left: 5295px; }
+.lockerM#lockerM116 { top: 500px; left: 5405px; }
+.lockerM#lockerM117 { top: 500px; left: 5515px; }
+
+/* Add space after group 109-117 */
+.lockerM#lockerM118 { top: 180px; left: 5735px; }
+.lockerM#lockerM119 { top: 180px; left: 5845px; }
+.lockerM#lockerM120 { top: 180px; left: 5955px; }
+.lockerM#lockerM121 { top: 340px; left: 5735px; }
+.lockerM#lockerM122 { top: 340px; left: 5845px; }
+.lockerM#lockerM123 { top: 340px; left: 5955px; }
+.lockerM#lockerM124 { top: 500px; left: 5735px; }
+.lockerM#lockerM125 { top: 500px; left: 5845px; }
+.lockerM#lockerM126 { top: 500px; left: 5955px; }
+
+/* Add space after group 118-126 */
+.lockerM#lockerM127 { top: 180px; left: 6175px; }
+.lockerM#lockerM128 { top: 180px; left: 6285px; }
+.lockerM#lockerM129 { top: 180px; left: 6395px; }
+.lockerM#lockerM130 { top: 340px; left: 6175px; }
+.lockerM#lockerM131 { top: 340px; left: 6285px; }
+.lockerM#lockerM132 { top: 340px; left: 6395px; }
+.lockerM#lockerM133 { top: 500px; left: 6175px; }
+.lockerM#lockerM134 { top: 500px; left: 6285px; }
+.lockerM#lockerM135 { top: 500px; left: 6395px; }
+
+/* Add space after group 127-135 */
+.lockerM#lockerM136 { top: 180px; left: 6615px; }
+.lockerM#lockerM137 { top: 180px; left: 6725px; }
+.lockerM#lockerM138 { top: 180px; left: 6835px; }
+.lockerM#lockerM139 { top: 340px; left: 6615px; }
+.lockerM#lockerM140 { top: 340px; left: 6725px; }
+.lockerM#lockerM141 { top: 340px; left: 6835px; }
+.lockerM#lockerM142 { top: 500px; left: 6615px; }
+.lockerM#lockerM143 { top: 500px; left: 6725px; }
+.lockerM#lockerM144 { top: 500px; left: 6835px; }
+
+/* Add space after group 136-144 */
+.lockerM#lockerM145 { top: 180px; left: 7055px; }
+.lockerM#lockerM146 { top: 180px; left: 7165px; }
+.lockerM#lockerM147 { top: 180px; left: 7275px; }
+.lockerM#lockerM148 { top: 340px; left: 7055px; }
+.lockerM#lockerM149 { top: 340px; left: 7165px; }
+.lockerM#lockerM150 { top: 340px; left: 7275px; }
+.lockerM#lockerM151 { top: 500px; left: 7055px; }
+.lockerM#lockerM152 { top: 500px; left: 7165px; }
+.lockerM#lockerM153 { top: 500px; left: 7275px; }
+
+/* Add space after group 145-153 */
+.lockerM#lockerM154 { top: 180px; left: 7495px; }
+.lockerM#lockerM155 { top: 180px; left: 7605px; }
+.lockerM#lockerM156 { top: 180px; left: 7715px; }
+.lockerM#lockerM157 { top: 340px; left: 7495px; }
+.lockerM#lockerM158 { top: 340px; left: 7605px; }
+.lockerM#lockerM159 { top: 340px; left: 7715px; }
+.lockerM#lockerM160 { top: 500px; left: 7495px; }
+.lockerM#lockerM161 { top: 500px; left: 7605px; }
+.lockerM#lockerM162 { top: 500px; left: 7715px; }
+
+/* Add space after group 154-162 */
+.lockerM#lockerM163 { top: 180px; left: 7935px; }
+.lockerM#lockerM164 { top: 180px; left: 8045px; }
+.lockerM#lockerM165 { top: 180px; left: 8155px; }
+.lockerM#lockerM166 { top: 340px; left: 7935px; }
+.lockerM#lockerM167 { top: 340px; left: 8045px; }
+.lockerM#lockerM168 { top: 340px; left: 8155px; }
+.lockerM#lockerM169 { top: 500px; left: 7935px; }
+.lockerM#lockerM170 { top: 500px; left: 8045px; }
+.lockerM#lockerM171 { top: 500px; left: 8155px; }
+
+/* Lockers 172-180 */
+.lockerM#lockerM172 { top: 180px; left: 8375px; }
+.lockerM#lockerM173 { top: 180px; left: 8485px; }
+.lockerM#lockerM174 { top: 180px; left: 8595px; }
+.lockerM#lockerM175 { top: 340px; left: 8375px; }
+.lockerM#lockerM176 { top: 340px; left: 8485px; }
+.lockerM#lockerM177 { top: 340px; left: 8595px; }
+.lockerM#lockerM178 { top: 500px; left: 8375px; }
+.lockerM#lockerM179 { top: 500px; left: 8485px; }
+.lockerM#lockerM180 { top: 500px; left: 8595px; }
+
+
+
+
+.available{
+    height: 50px;
+    width: 50px;
+    background-color: #002363;
+    position: fixed;
+}
+
+.available h2{
+    color: #fff;
+    font-size: 20px;
+    font-family: 'inter';
+}

@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Small Lockers</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="SAtop.css">
+    <link rel="stylesheet" href="sidecard.css">
+    <link rel="stylesheet" href="SAsmall.css"> <!-- Changed to small locker CSS -->
+</head>
+
+<body>
+    <div class="top-container">
+        <div class="left-content">
+            <img src="picstest/raw_logo.png" alt="Logo" class="logo">
+            <h6>PAWS UP</h6>
+        </div>
+        <div class="top-content">
+            <h1><a href="SAhome.html" style="text-decoration:none; color:#fff;">Home</a></h1>
+            <h2><a href="SApost.html" style="text-decoration:none; color:#fff;">Post</a></h2>
+            <h3><a href="SAevent.html" style="text-decoration:none; color:#fff;">Event</a></h3>
+            <h4><a href="SAlocker.html" style="text-decoration:none; color:#FFD700;">Locker</a></h4>
+        </div>
+        <div class="right-content">
+            <div class="profile-icon" onclick="toggleDropdown()"></div>
+            <div class="dropdown-menu" id="dropdownMenu">
+                <a href="SAprofile.html">Profile</a>
+                <a href="index.html" id="logout-link">Logout</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <p>
+            <a href="SAlocker.html" class="lockercount-link" style="color:#fff;">
+                <i class="fas fa-user-friends"></i> Locker Count
+            </a>
+            <a href="SAstudentlist.html" style="color:#fff;">
+                <i class="fas fa-poll"></i> Student List
+            </a>
+            <a href="SAsmall.html" style="color:#FFD700;">
+                <i class="fas fa-users"></i> Small Lockers
+            </a>
+            <a href="SAmedium.html" style="color:#fff;">
+                <i class="fas fa-users"></i> Medium Lockers
+            </a>
+            <a href="SAlarge.html" style="color:#fff;">
+                <i class="fas fa-users"></i> Large Lockers
+            </a>
+        </p>
+    </div>
+
+    <div id="lockerPopup" class="popup">
+        <div class="popup-content">
+            <span class="close-btn" onclick="closePopup()">&times;</span>
+            <h3 id="popupTitle" class="popup-title"></h3>
+            <div id="popupBody"></div>
+        </div>
+    </div>
+
+    <div class="locker-container" id="lockerContainer">
+        <!-- Lockers will be generated dynamically -->
+    </div>
+
+    <div class="status-container">
+        <div>
+            <div class="occupied-container">
+                <div class="status-box" style="background-color: #FFD700;"></div>
+                <h2 class="status-text">Occupied</h2>
+            </div>
+            <div class="available-container">
+                <div class="status-box"></div>
+                <h2 class="status-text">Available</h2>
+            </div>
+        </div>
+        <button class="add-user-btn" onclick="openManualPopup()">Manually add a user</button>
+        <button class="remove-user-btn" onclick="openRemoveUserPopup()">Remove a user</button>
+    </div>
+
+    <!-- Snackbar for notifications -->
+    <div id="snackbar" class="snackbar"></div>
+
+    <!-- Remove User Popup -->
+    <div id="removeUserPopup" class="manual-popup">
+        <h3>Remove an Approved User</h3>
+        <label for="removeLockerId">Locker ID</label>
+        <select id="removeLockerId" required>
+            <option value="" disabled selected>Select a Locker</option>
+            <!-- Options will be populated dynamically -->
+        </select>
+        <div class="button-container">
+            <input type="submit" value="Remove User" onclick="removeUser()">
+            <button class="cancel-btn" onclick="closeRemoveUserPopup()">Cancel</button>
+        </div>
+    </div>
+
+    <!-- Manual Add User Popup -->
+    <div id="manualPopup" class="manual-popup">
+        <h3>Manually Add a User</h3>
+        <label for="lockerId">Locker ID</label>
+        <select id="lockerId" required>
+            <option value="" disabled selected>Select a Locker</option>
+            <!-- Options will be populated dynamically -->
+        </select>
+
+        <label for="name">Name</label>
+        <input type="text" id="name" placeholder="Enter Full Name" required>
+
+        <label for="studentId">Student Number</label>
+        <input type="text" id="studentId" placeholder="Enter Student Number" required>
+
+        <label for="school">School</label>
+        <select id="school" required onchange="populateDepartments()">
+            <option value="" disabled selected>Select a School</option>
+            <option value="SECA">SECA</option>
+            <option value="SASE">SASE</option>
+            <option value="SBMA">SBMA</option>
+            <option value="SHS">SHS</option>
+        </select>
+
+        <label for="department">Department</label>
+        <select id="department" onchange="populateSections()">
+            <option value="" disabled selected>Select a Department</option>
+            <!-- Options will change dynamically based on school -->
+        </select>
+
+        <label for="section">Section</label>
+        <select id="section">
+            <option value="" disabled selected>Select a Section</option>
+        </select>
+
+        <div class="button-container">
+            <input type="submit" value="Add User" onclick="manuallyAddUser()">
+            <button class="cancel-btn" onclick="closeManualPopup()">Cancel</button>
+        </div>
+    </div>
+
+    <!-- Confirmation Dialog -->
+    <div id="confirmDialog" class="confirm-dialog">
+        <h3 id="confirmMessage">Are you sure you want to proceed?</h3>
+        <div class="button-container">
+            <button class="confirm-btn" onclick="handleConfirm()">Confirm</button>
+            <button class="cancel-btn" onclick="closeConfirmDialog()">Cancel</button>
+        </div>
+    </div>
+
+    <!-- Overlay to block interactions when offline -->
+    <div id="overlay" class="overlay">⚠️ No Internet Connection. Please reconnect.</div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.6.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.6.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.6.1/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.6.1/firebase-storage.js"></script>
+
+    <script>
+        var firebaseConfig = {
+            apiKey: "AIzaSyAj_kplUzi9kAHOOszUgWnYtd0YHLw-6WA",
+            authDomain: "fir-cli-3e270.firebaseapp.com",
+            projectId: "fir-cli-3e270",
+            storageBucket: "fir-cli-3e270.appspot.com",
+            messagingSenderId: "371609333904",
+            appId: "1:371609333904:web:02734adc1c9e2155a92815"
+        };
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const auth = firebase.auth();
+
+        auth.onAuthStateChanged(function (user) {
+            if (user) {
+                var uid = user.uid;
+                db.collection('superadmins').doc(uid).get().then(function (doc) {
+                    if (doc.exists) {
+                        var profileImageUrl = doc.data().profileImage;
+                        if (profileImageUrl) {
+                            var profileIcon = document.querySelector('.profile-icon');
+                            profileIcon.style.backgroundImage = 'url(' + profileImageUrl + ')';
+                        }
+                    }
+                }).catch(function (error) {
+                    console.error('Error getting document:', error);
+                });
+            }
+        });
+
+        let wasOffline = false;
+
+        // Check internet connection
+        function checkInternetConnection() {
+            if (!navigator.onLine) {
+                document.getElementById('overlay').classList.add('active');
+                document.body.classList.add('no-interactions');
+                wasOffline = true;
+            } else {
+                document.getElementById('overlay').classList.remove('active');
+                document.body.classList.remove('no-interactions');
+                if (wasOffline) {
+                    showSnackbar("Internet connection restored.");
+                    wasOffline = false;
+                }
+            }
+        }
+
+        // Add event listeners for online/offline status
+        window.addEventListener('online', checkInternetConnection);
+        window.addEventListener('offline', checkInternetConnection);
+
+        // Initial check for internet connection
+        checkInternetConnection();
+
+        const schoolAndDepartments = {
+            'SECA': ['BS-CPE', 'BS-ARCH', 'BS-CE', 'BS CS-ML', 'BS IT-MWA'],
+            'SASE': ['BS-PSY', 'BS-PED', 'AB-COMM'],
+            'SBMA': ['BS-Accountancy', 'BS BA-MktgMgt', 'BS BA-FinMgt', 'BS-MA', 'BS-HM', 'BS-TM', 'HRM', 'MM'],
+            'SHS': ['STEM', 'ABM', 'HUMMS']
+        };
+
+        const departmentAndSections = {
+            'BS-CPE': ['CPE211', 'CPE221', 'CPE222', 'CPE231', 'CPE232', 'CPE233', 'CIV241', 'CIV242', 'CIV243'],
+            'BS-ARCH': ['ARC221', 'ARC222', 'ARC223', 'ARC224', 'ARC225', 'ARC226', 'ARC221A', 'ARC222A', 'ARC221P', 'ARC222P', 'ARC223P', 'ARC224P', 'ARC231', 'ARC232', 'ARC233', 'ARC234', 'ARC235', 'ARC231A', 'ARC232A', 'ARC233A', 'ARC231P', 'ARC232P', 'ARC233P', 'ARC234P', 'ARC241', 'ARC242', 'ARC243', 'ARC244', 'ARC245', 'ARC246', 'ARC247', 'ARC241A', 'ARC242A', 'ARC243A', 'ARC244A', 'ARC245A', 'ARC246A'],
+            'BS-CE': ['CIV211', 'CIV212', 'CIV213', 'CIV211P', 'CIV212P', 'CIV221', 'CIV222', 'CIV223', 'CIV224', 'CIV225', 'CIV226', 'CIV221P', 'CIV222P', 'CIV223P', 'CIV224P', 'CIV231', 'CIV232', 'CIV233', 'CIV234', 'CIV235', 'CIV236', 'CIV231P', 'CIV232P', 'CIV233P', 'CIV241', 'CIV242', 'CIV243', 'CIV244', 'CIV245', 'CIV246', 'CIV247', 'CIV248'],
+            'BS CS-ML': ['COM221', 'COM231', 'COM232', 'COM233', 'COM241', 'COM242'],
+            'BS IT-MWA': ['INF211', 'INF221', 'INF222', 'INF223', 'INF224', 'INF231', 'INF232', 'INF233', 'INF234', 'INF235', 'INF236', 'INF241', 'INF242', 'INF243', 'INF244', 'INF245', 'INF246', 'INF247', 'INF248'],
+            'BS-PSY': ['PSY211', 'PSY221', 'PSY222', 'PSY223', 'PSY224', 'PSY225', 'PSY231', 'PSY232', 'PSY233', 'PSY234', 'PSY235', 'PSY236', 'PSY237', 'PSY238', 'PSY241', 'PSY242', 'PSY243', 'PSY244', 'PSY245', 'PSY246', 'PSY247', 'PSY241P', 'PSY242P'],
+            'BS-PED': ['BPE231', 'BPE241'],
+            'AB-COMM': ['ABC221', 'ABC231', 'ABC241'],
+            'BS-Accountancy': ['ACT211', 'ACT221', 'ACT222', 'ACT223', 'ACT224', 'ACT225', 'ACT226', 'ACT227', 'ACT228', 'ACT231', 'ACT232', 'ACT234', 'ACT235', 'ACT236', 'ACT237', 'ACT238', 'ACT241', 'ACT242', 'ACT243', 'ACT244', 'ACT245', 'ACT246'],
+            'BS BA-MktgMgt': ['MAR211', 'MAR221', 'MAR222', 'MAR231', 'MAR232', 'MAR233', 'MAR234', 'MAR241'],
+            'BS BA-FinMgt': ['FIN211', 'FIN221', 'FIN222', 'FIN231', 'FIN232', 'FIN241', 'FIN242'],
+            'BS-MA': ['MGA211', 'MGA221', 'MGA222', 'MGA241'],
+            'BS-HM': ['HMA221', 'HMA222', 'HMA223', 'HMA224', 'HMA221-1', 'HMA222-2', 'HMA-225-P', 'HMA231', 'HMA232', 'HMA233', 'HMA234', 'HMA235'],
+            'BS-TM': ['TOU211', 'TOU212', 'TOU213P', 'TOU214P', 'TOU222', 'TOU223', 'TOU224', 'TOU225', 'TOU221-1', 'TOU221-2', 'TOU222-1', 'TOU222-2', 'TOU223-1', 'TOU223-2', 'TOU224-1', 'TOU224-2', 'TOU231', 'TOU232', 'TOU233', 'TOU234', 'TOU235', 'TOU236', 'TOU237', 'TOU241', 'TOU242', 'TOU243', 'TOU244', 'TOU245', 'TOU246', 'TOU247', 'TOU248', 'TOU249'],
+            'HRM': ['HRM241'],
+            'MM': ['MIM231', 'MIM241'],
+            'STEM': ['2301', '2302', '2303', '2304', '2305', '2306', '2201', '2202', '2203', '2204', '2205', '2206'],
+            'ABM': ['2301', '2302', '2201', '2202'],
+            'HUMMS': ['2301', '2302', '2201']
+        };
+
+        function populateDepartments() {
+            const school = document.getElementById('school').value;
+            const departmentSelect = document.getElementById('department');
+            departmentSelect.innerHTML = '<option value="" disabled selected>Select a Department</option>';
+
+            const departments = schoolAndDepartments[school] || [];
+            departments.forEach(function (dept) {
+                const option = document.createElement('option');
+                option.value = dept;
+                option.textContent = dept;
+                departmentSelect.appendChild(option);
+            });
+        }
+
+        function populateSections() {
+            const department = document.getElementById('department').value;
+            const sectionSelect = document.getElementById('section');
+            sectionSelect.innerHTML = '<option value="" disabled selected>Select a Section</option>';
+
+            const sections = departmentAndSections[department] || [];
+            sections.forEach(function (section) {
+                const option = document.createElement('option');
+                option.value = section;
+                option.textContent = section;
+                sectionSelect.appendChild(option);
+            });
+        }
+
+        // Optimized locker element event handlers
+        function setupLockerEvents(lockerElement, lockerId) {
+            lockerElement.addEventListener('mouseenter', (event) => showRequestPopup(lockerId, event));
+            lockerElement.addEventListener('click', (event) => togglePopup(lockerId, event));
+        }
+
+        function fetchAndDisplayLockers() {
+            const lockerContainer = document.getElementById("lockerContainer");
+            lockerContainer.innerHTML = '';
+
+            for (let i = 1; i <= 60; i++) {  // Changed to 60 for small lockers
+                const lockerId = `S${i.toString().padStart(2, '0')}`;  // Updated for small lockers
+                const lockerElement = document.createElement("div");
+                lockerElement.classList.add("lockerS", "unoccupied");  // Updated to use lockerS class
+                lockerElement.id = `lockerS${i}`;  // Updated ID for small lockers
+                lockerElement.innerHTML = `<div class="label">${lockerId}</div><div class="circle"></div>`;
+
+                setupLockerEvents(lockerElement, lockerId);
+
+                lockerContainer.appendChild(lockerElement);
+
+                checkApprovedLockers(lockerId, lockerElement);
+            }
+        }
+
+        function checkApprovedLockers(lockerId, lockerElement) {
+            db.collection('approvedLockers')
+                .where('lockerId', '==', lockerId)
+                .get()
+                .then(querySnapshot => {
+                    if (!querySnapshot.empty) {
+                        lockerElement.querySelector('.circle').style.backgroundColor = '#FFD700';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error checking approved lockers:', error);
+                });
+        }
+
+        // Show request popup
+        async function showRequestPopup(lockerId, event) {
+            const requests = await fetchLockerRequests(lockerId);
+            const popupBody = document.getElementById("popupBody");
+            popupBody.innerHTML = '';
+
+            const popupTitle = document.getElementById("popupTitle");
+            popupTitle.textContent = `Locker ${lockerId}`;
+
+            if (requests.length > 0) {
+                requests.forEach(request => {
+                    const requestElement = document.createElement("div");
+                    requestElement.classList.add("popup-body");
+
+                    const textDiv = document.createElement("div");
+                    textDiv.classList.add("popup-text");
+
+                    const reqDateFormatted = formatDate(request.reqDate);
+
+                    let statusMessage = '';
+
+                    if (request.status === 'Approved') {
+                        const approvedDateFormatted = formatDate(request.approvedAt);
+                        statusMessage = `<p><strong>Approved Date:</strong> ${approvedDateFormatted}</p>`;
+                    } else if (request.status === 'Declined') {
+                        statusMessage = `<p style="color: #FF6347;">This request has been declined.</p>`;
+                    }
+
+                    textDiv.innerHTML = `
+                        <p><strong>Name:</strong> ${request.firstName} ${request.lastName}</p>
+                        <p><strong>Student No:</strong> ${request.studentId}</p>
+                        <p><strong>Department:</strong> ${request.department}</p>
+                        <p><strong>School:</strong> ${request.school}</p>
+                        <p><strong>Section:</strong> ${request.section}</p>
+                        <p><strong>Request Date:</strong> ${reqDateFormatted}</p>
+                        ${statusMessage}`;
+
+                    if (request.profilePictureURL) {
+                        const profileImage = document.createElement("img");
+                        profileImage.classList.add("profile-img");
+                        profileImage.src = request.profilePictureURL;
+                        requestElement.appendChild(profileImage);
+                    }
+
+                    if (request.status === 'Pending') {
+                        const buttonContainer = document.createElement("div");
+                        buttonContainer.classList.add("button-container");
+
+                        const approveBtn = document.createElement("button");
+                        approveBtn.classList.add("approve-btn");
+                        approveBtn.textContent = "Approve";
+                        approveBtn.onclick = () => confirmApproveRequest(
+                            lockerId,
+                            request.firstName,
+                            request.lastName,
+                            request.department,
+                            request.docId,
+                            request.studentId,
+                            request.school,
+                            request.section
+                        );
+
+                        const declineBtn = document.createElement("button");
+                        declineBtn.classList.add("decline-btn");
+                        declineBtn.textContent = "Decline";
+                        declineBtn.onclick = () => confirmDeclineRequest(lockerId, request.firstName, request.lastName, request.docId);
+
+                        buttonContainer.appendChild(approveBtn);
+                        buttonContainer.appendChild(declineBtn);
+
+                        textDiv.appendChild(buttonContainer);
+                    }
+
+                    requestElement.appendChild(textDiv);
+                    popupBody.appendChild(requestElement);
+                });
+            } else {
+                const approvedOwner = await fetchApprovedOwner(lockerId);
+                if (approvedOwner) {
+                    const ownerElement = document.createElement("div");
+                    ownerElement.classList.add("popup-body");
+
+                    const ownerInfo = `
+                        <div class="popup-text">
+                            <p><strong>Name:</strong> ${approvedOwner.name}</p>
+                             <p><strong>Student No:</strong> ${approvedOwner.studentId}</p>
+                            <p><strong>Department:</strong> ${approvedOwner.department}</p>
+                            <p><strong>School:</strong> ${approvedOwner.school}</p>
+                            <p><strong>Section:</strong> ${approvedOwner.section}</p>
+                            <p><strong>Status:</strong> Owned </p>
+                            <p><strong>Approved Date:</strong> ${formatDate(approvedOwner.approvedAt)}</p>
+                        </div>`;
+
+                    ownerElement.innerHTML = ownerInfo;
+                    popupBody.appendChild(ownerElement);
+                } else {
+                    popupBody.innerHTML = '<p>No requests found.</p>';
+                }
+            }
+            const popup = document.getElementById("lockerPopup");
+            const lockerRect = event.target.getBoundingClientRect();
+            let left = lockerRect.right + 10;
+            let top = lockerRect.top;
+
+            if (left + popup.offsetWidth > window.innerWidth) {
+                left = lockerRect.left - popup.offsetWidth - 10;
+            }
+            if (top + popup.offsetHeight > window.innerHeight) {
+                top = window.innerHeight - popup.offsetHeight - 10;
+            }
+
+            popup.style.left = `${left}px`;
+            popup.style.top = `${top}px`;
+            popup.classList.add("active");
+        }
+
+        async function fetchLockerRequests(lockerId) {
+            const requestsSnapshot = await db.collection('lockers')
+                .doc('smallLockers')  // Changed to small lockers
+                .collection(lockerId)
+                .get();
+
+            const requests = [];
+            requestsSnapshot.forEach(doc => {
+                requests.push({
+                    docId: doc.id,
+                    ...doc.data()
+                });
+            });
+
+            return requests;
+        }
+
+        async function fetchApprovedOwner(lockerId) {
+            const approvedLockersSnapshot = await db.collection('approvedLockers')
+                .where('lockerId', '==', lockerId)
+                .get();
+
+            if (!approvedLockersSnapshot.empty) {
+                return approvedLockersSnapshot.docs[0].data();
+            }
+
+            return null;
+        }
+
+        function confirmApproveRequest(lockerId, firstName, lastName, department, docId, studentId, school, section) {
+            showConfirmDialog(`Are you sure you want to approve the request for ${firstName} ${lastName}?`, () => {
+                approveRequest(lockerId, firstName, lastName, department, docId, studentId, school, section);
+            });
+        }
+
+        async function approveRequest(lockerId, firstName, lastName, department, docId, studentId, school, section) {
+            const currentDateTime = firebase.firestore.Timestamp.fromDate(new Date());
+
+            try {
+                await db.collection('approvedLockers').add({
+                    lockerId: lockerId,
+                    firstName: firstName,
+                    lastName: lastName,
+                    department: department,
+                    studentId: studentId,
+                    school: school,
+                    section: section,
+                    status: 'Approved',
+                    approvedAt: currentDateTime
+                });
+            } catch (error) {
+                console.error('Error adding user to approvedLockers:', error);
+                showSnackbar("Failed to add user to approved lockers.");
+                return;
+            }
+
+            try {
+                await db.collection('lockers')
+                    .doc('smallLockers')  // Changed to small lockers
+                    .collection(lockerId)
+                    .doc(docId)
+                    .update({
+                        status: 'Approved',
+                        approvedAt: currentDateTime
+                    });
+            } catch (error) {
+                console.error('Error updating original locker request:', error);
+                showSnackbar("Failed to update locker request status.");
+                return;
+            }
+
+            try {
+                const otherRequestsSnapshot = await db.collection('lockers')
+                    .doc('smallLockers')  // Changed to small lockers
+                    .collection(lockerId)
+                    .where('status', '==', 'Pending')
+                    .get();
+
+                if (!otherRequestsSnapshot.empty) {
+                    const declinePromises = otherRequestsSnapshot.docs.map(doc => doc.ref.update({ status: 'Declined' }));
+                    await Promise.all(declinePromises);
+                }
+            } catch (error) {
+                console.error('Error declining other pending requests:', error);
+                showSnackbar("Failed to decline other pending requests.");
+            }
+
+            try {
+                const lockerElement = document.getElementById(`lockerS${parseInt(lockerId.substring(1))}`);  // Changed for small lockers
+                lockerElement.querySelector('.circle').style.backgroundColor = '#FFD700';
+
+                showSnackbar("Locker approved successfully!");
+                showRequestPopup(lockerId);
+            } catch (error) {
+                console.error('Error approving request:', error);
+                showSnackbar("Failed to approve locker.");
+            }
+        }
+
+        function confirmDeclineRequest(lockerId, firstName, lastName, docId) {
+            showConfirmDialog(`Are you sure you want to decline the request for ${firstName} ${lastName}?`, () => {
+                declineRequest(lockerId, firstName, lastName, docId);
+            });
+        }
+
+        async function declineRequest(lockerId, firstName, lastName, docId) {
+            try {
+                await db.collection('lockers')
+                    .doc('smallLockers')  // Changed to small lockers
+                    .collection(lockerId)
+                    .doc(docId)
+                    .update({
+                        status: 'Declined'
+                    });
+
+                showSnackbar("Locker request declined.");
+                showRequestPopup(lockerId);
+            } catch (error) {
+                console.error('Error declining request:', error);
+                showSnackbar("Failed to decline locker request.");
+            }
+        }
+
+        async function removeUser() {
+            const lockerId = document.getElementById("removeLockerId").value;
+
+            if (lockerId) {
+                try {
+                    const snapshot = await db.collection('approvedLockers').where('lockerId', '==', lockerId).get();
+                    if (!snapshot.empty) {
+                        await snapshot.docs[0].ref.delete();
+                    }
+
+                    const originalDocSnapshot = await db.collection('lockers')
+                        .doc('smallLockers')  // Changed to small lockers
+                        .collection(lockerId)
+                        .where('status', '==', 'Approved')
+                        .get();
+                    if (!originalDocSnapshot.empty) {
+                        await originalDocSnapshot.docs[0].ref.delete();
+                    }
+
+                    const lockerElement = document.getElementById(`lockerS${parseInt(lockerId.substring(1))}`);  // Changed for small lockers
+                    lockerElement.querySelector('.circle').style.backgroundColor = '#002363';
+
+                    document.getElementById("popupBody").innerHTML = `<p style="color: red;">This user has been removed.</p>`;
+
+                    showSnackbar("User removed and original document deleted successfully!");
+                    closeRemoveUserPopup();
+
+                } catch (error) {
+                    console.error('Error removing user and deleting document:', error);
+                    showSnackbar("Failed to remove user and delete document.");
+                }
+            } else {
+                showSnackbar("Please select a locker.");
+            }
+        }
+
+        function formatDate(timestamp) {
+            let date;
+
+            if (timestamp.toDate) {
+                date = timestamp.toDate();
+            } else if (timestamp instanceof Date) {
+                date = timestamp;
+            } else if (typeof timestamp === 'string') {
+                date = new Date(timestamp);
+            } else {
+                console.error("Invalid timestamp format:", timestamp);
+                return "Invalid Date";
+            }
+
+            const manilaDate = new Date(date.toLocaleString("en-US", { timeZone: "Asia/Manila" }));
+            let hours = manilaDate.getHours();
+            const minutes = manilaDate.getMinutes();
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            hours = hours % 12 || 12;
+            const minutesStr = minutes < 10 ? `0${minutes}` : minutes;
+
+            return `${manilaDate.getMonth() + 1}/${manilaDate.getDate()}/${manilaDate.getFullYear()} ${hours}:${minutesStr} ${ampm}`;
+        }
+
+        function closePopup() {
+            const popup = document.getElementById("lockerPopup");
+            popup.classList.remove("active");
+        }
+
+        function showSnackbar(message) {
+            const snackbar = document.getElementById("snackbar");
+            snackbar.textContent = message;
+            snackbar.classList.add("show");
+
+            setTimeout(() => {
+                snackbar.classList.remove("show");
+            }, 3000);
+        }
+
+        function togglePopup(lockerId, event) {
+            const popup = document.getElementById("lockerPopup");
+            if (popup.classList.contains("active")) {
+                closePopup();
+            } else {
+                showRequestPopup(lockerId, event);
+            }
+        }
+
+        function toggleDropdown() {
+            var dropdown = document.getElementById('dropdownMenu');
+            dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+        }
+
+        document.getElementById('logout-link').addEventListener('click', function (event) {
+            event.preventDefault();
+            firebase.auth().signOut().then(function () {
+                window.location.href = 'index.html';
+            }).catch(function (error) {
+                console.error('Error signing out:', error);
+            });
+        });
+
+        function showConfirmDialog(message, onConfirm) {
+            const confirmDialog = document.getElementById('confirmDialog');
+            document.getElementById('confirmMessage').textContent = message;
+            confirmDialog.classList.add('active');
+
+            confirmDialog.querySelector('.confirm-btn').onclick = function () {
+                onConfirm();
+                closeConfirmDialog();
+            };
+        }
+
+        function closeConfirmDialog() {
+            const confirmDialog = document.getElementById('confirmDialog');
+            confirmDialog.classList.remove('active');
+        }
+
+        function openManualPopup() {
+            populateAvailableLockers();
+            document.getElementById("manualPopup").classList.add("active");
+        }
+
+        function closeManualPopup() {
+            document.getElementById("manualPopup").classList.remove("active");
+        }
+
+        function openRemoveUserPopup() {
+            populateApprovedLockers();
+            document.getElementById("removeUserPopup").classList.add("active");
+        }
+
+        function closeRemoveUserPopup() {
+            document.getElementById("removeUserPopup").classList.remove("active");
+        }
+
+        async function populateAvailableLockers() {
+            const lockerSelect = document.getElementById("lockerId");
+            lockerSelect.innerHTML = `<option value="" disabled selected>Select a Locker</option>`;
+
+            try {
+                const allLockers = Array.from({ length: 60 }, (_, i) => `S${(i + 1).toString().padStart(2, '0')}`);
+
+                const approvedLockersSnapshot = await db.collection('approvedLockers').get();
+                const approvedLockers = approvedLockersSnapshot.docs.map(doc => doc.data().lockerId);
+
+                const availableLockers = allLockers.filter(lockerId => !approvedLockers.includes(lockerId));
+
+                availableLockers.forEach(lockerId => {
+                    const option = document.createElement("option");
+                    option.value = lockerId;
+                    option.textContent = lockerId;
+                    lockerSelect.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Error populating available lockers:', error);
+                showSnackbar("Failed to load available lockers.");
+            }
+        }
+
+        async function populateApprovedLockers() {
+        const lockerSelect = document.getElementById("removeLockerId");
+        lockerSelect.innerHTML = `<option value="" disabled selected>Select a Locker</option>`;
+
+        try {
+            const approvedLockersSnapshot = await db.collection('approvedLockers').get();
+            let approvedLockers = approvedLockersSnapshot.docs.map(doc => doc.data().lockerId);
+
+            // Filter only lockers that start with 'S' (for small lockers)
+            approvedLockers = approvedLockers.filter(lockerId => lockerId.startsWith('S'));
+
+            // Sort lockers numerically (based on locker number after 'S')
+            approvedLockers.sort((a, b) => {
+                const numA = parseInt(a.slice(1)); // remove 'S' and parse number
+                const numB = parseInt(b.slice(1));
+                return numA - numB;
+            });
+
+            // Append filtered lockers to the dropdown
+            approvedLockers.forEach(lockerId => {
+                const option = document.createElement("option");
+                option.value = lockerId;
+                option.textContent = lockerId;
+                lockerSelect.appendChild(option);
+            });
+        } catch (error) {
+            console.error('Error loading approved lockers:', error);
+            showSnackbar("Failed to load approved lockers.");
+        }
+    }
+
+        async function manuallyAddUser() {
+            const lockerId = document.getElementById("lockerId").value;
+            const name = document.getElementById("name").value;
+            const studentId = document.getElementById("studentId").value;
+            const department = document.getElementById("department").value;
+            const section = document.getElementById("section").value;
+            const school = document.getElementById("school").value;
+
+            const nameRegExp = /^[A-Z][a-z]+(?: [A-Z][a-z]+)*$/;
+            if (!nameRegExp.test(name)) {
+                showSnackbar("Invalid name format. Use proper name format.");
+                return;
+            }
+
+            const studentIdPattern = /^\d{4}-\d{6}$/;
+            if (!studentIdPattern.test(studentId)) {
+                showSnackbar("Invalid student ID format. It should be in the format YYYY-123456.");
+                return;
+            }
+
+            if (!lockerId || !name || !studentId || !department || !section || !school) {
+                showSnackbar("Please fill in all fields.");
+                return;
+            }
+
+            try {
+                const existingLockerSnapshot = await db.collection('approvedLockers')
+                    .where('studentId', '==', studentId)
+                    .get();
+
+                if (!existingLockerSnapshot.empty) {
+                    showSnackbar("This student already owns a locker.");
+                    return;
+                }
+
+                const currentDateTime = firebase.firestore.Timestamp.fromDate(new Date());
+
+                await db.collection('approvedLockers').add({
+                    lockerId: lockerId,
+                    name: name,
+                    studentId: studentId,
+                    department: department,
+                    section: section,
+                    school: school,
+                    status: 'Approved',
+                    approvedAt: currentDateTime
+                });
+
+                const lockerElement = document.getElementById(`lockerS${parseInt(lockerId.substring(1))}`);  // Updated for small lockers
+                lockerElement.querySelector('.circle').style.backgroundColor = '#FFD700';
+
+                showSnackbar("User added and locker assigned successfully!");
+
+                closeManualPopup();
+                showRequestPopup(lockerId);
+
+            } catch (error) {
+                console.error('Error adding user:', error);
+                showSnackbar("Failed to add user and assign locker.");
+            }
+        }
+
+        window.onload = function() {
+            fetchAndDisplayLockers();
+            checkInternetConnection();
+        };
+    </script>
+</body>
+
+</html>

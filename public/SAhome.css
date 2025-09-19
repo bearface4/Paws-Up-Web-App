@@ -1,0 +1,173 @@
+.bottom-container {
+    display: flex;
+    justify-content: center;
+    gap: 30px; /* Space between rectangles */
+    margin-top: 150px;
+    margin-left: 50px;
+    margin-right: 50px;
+    font-size: 35px;
+    color: #002366;
+}
+
+.rectangle {
+    position: relative;
+    width: 175px;
+    height: 225px;
+    box-shadow: 10px 10px 15px rgba(0, 0, 255, 0.5);
+    border-radius: 30px;
+    margin-bottom: 50px;
+    background-color: #002363;
+    color: #fff;
+    text-align: center;
+    line-height: 240px;
+    transition: transform 0.3s;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    margin: 0 10px;
+}
+
+    .rectangle h2 {
+        margin-bottom: -50px;
+        font-size: 40px;
+    }
+    .middle-text-container {
+        text-align: left;
+        padding: 20px;
+        margin-left: 30px;
+        margin-bottom: 25px;
+        position: absolute;
+        bottom: 0;
+        width: calc(100% - 80px);
+    }
+    .middle-text-container h1 {
+        font-size: 25px;
+        color: #000;
+        margin-top: -485px;
+    }
+    .middle-text-container h2 {
+        font-size: 75px;
+        color: #002366;
+        margin-top: -15px;
+        margin-bottom: 10px;
+    }
+    .middle-text-container h3 {
+        font-size: 15px;
+        color: #000;
+        margin: 0;
+        margin-bottom: -500px;
+    }
+    .post-image {
+        position: absolute;
+        top: -100px;
+        left: 63%;
+        transform: translateX(-50%);
+        z-index: 1;
+        width: 190px;
+        height: auto;
+        transition: transform 0.3s;
+    }
+    .event-image {
+        position: absolute;
+        top: -135px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 1;
+        width: 260px;
+        height: auto;
+        transition: transform 0.3s;
+    }
+    .vote-image {
+        position: absolute;
+        top: -75px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 1;
+        width: 130px;
+        height: auto;
+        transition: transform 0.3s;
+    }
+    .rectangle:hover {
+        transform: scale(1.1);
+    }
+    .rectangle:hover .post-image {
+        transform: scale(1.1) translateX(-45%);
+    }
+    .rectangle:hover .event-image {
+        transform: scale(1.1) translateX(-45%);
+    }
+    .rectangle:hover .vote-image {
+        transform: scale(1.1) translateX(-45%);
+    }
+    .rectangle:hover h2,
+    .rectangle:hover h3 {
+        color: #FFD700;
+        text-shadow: 2px 2px 4px rgba(0, 0, 255, 0.5);
+    }
+
+    .middle-container {
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: space-between;
+}
+
+.coming-events {
+width: 505px;
+height: 120px; /* Fixed height */
+border-radius: 8px;
+background-color: #f8f8f8; /* Off-white background */
+color: #002363; /* Blue text color */
+text-align: center;
+margin-top: 80px;
+margin-left: -100px;
+margin-right: -900px;
+z-index: 0; /* Keep it below other content */
+position: relative;
+border-top: 40px solid #002363; /* Thicker blue top border to accommodate text */
+border-left: none;
+border-right: none;
+border-bottom: none;
+padding-top: 0; /* Ensure content starts at the top of the rectangle */
+overflow-y: auto; /* Enable vertical scrolling */
+}
+
+/* Styling for the scrollbar (works in Webkit browsers like Chrome, Safari) */
+.coming-events::-webkit-scrollbar {
+width: 8px; /* Width of the scrollbar */
+}
+
+.coming-events::-webkit-scrollbar-track {
+background: #f1f1f1; /* Background of the scrollbar track */
+}
+
+.coming-events::-webkit-scrollbar-thumb {
+background: #888; /* Color of the scrollbar thumb */
+border-radius: 10px; /* Rounded corners of the scrollbar thumb */
+}
+
+.coming-events::-webkit-scrollbar-thumb:hover {
+background: #555; /* Color of the scrollbar thumb on hover */
+}
+
+
+.upcoming-title {
+position: absolute;
+top: -30px; /* Position inside the top border */
+left: 15px; /* Align left */
+font-size: 18px;
+font-weight: bold;
+color: #FFD700;
+z-index: 1;
+}
+
+.coming-events p{
+text-align: left;
+margin: 5px 13px;
+color: #000;
+}
+
+.top-content {
+text-align: center;
+margin-left: 158px;
+}

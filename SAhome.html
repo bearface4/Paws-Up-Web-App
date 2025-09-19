@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home - Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="SAtop.css">
+    <style>
+        
+    .bottom-container {
+        display: flex;
+        justify-content: center;
+        gap: 30px; /* Space between rectangles */
+        margin-top: 150px;
+        margin-left: 50px;
+        margin-right: 50px;
+        font-size: 35px;
+        color: #002366;
+    }
+
+    .rectangle {
+        position: relative;
+        width: 175px;
+        height: 225px;
+        box-shadow: 10px 10px 15px rgba(0, 0, 255, 0.5);
+        border-radius: 30px;
+        margin-bottom: 50px;
+        background-color: #002363;
+        color: #fff;
+        text-align: center;
+        line-height: 240px;
+        transition: transform 0.3s;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        margin: 0 10px;
+    }
+
+        .rectangle h2 {
+            margin-bottom: -50px;
+            font-size: 40px;
+        }
+        .middle-text-container {
+            text-align: left;
+            padding: 20px;
+            margin-left: 30px;
+            margin-bottom: 25px;
+            position: absolute;
+            bottom: 0;
+            width: calc(100% - 80px);
+        }
+        .middle-text-container h1 {
+            font-size: 25px;
+            color: #000;
+            margin-top: -485px;
+        }
+        .middle-text-container h2 {
+            font-size: 75px;
+            color: #002366;
+            margin-top: -15px;
+            margin-bottom: 10px;
+        }
+        .middle-text-container h3 {
+            font-size: 15px;
+            color: #000;
+            margin: 0;
+            margin-bottom: -500px;
+        }
+        .post-image {
+            position: absolute;
+            top: -100px;
+            left: 63%;
+            transform: translateX(-50%);
+            z-index: 1;
+            width: 190px;
+            height: auto;
+            transition: transform 0.3s;
+        }
+        .event-image {
+            position: absolute;
+            top: -135px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1;
+            width: 260px;
+            height: auto;
+            transition: transform 0.3s;
+        }
+        .vote-image {
+            position: absolute;
+            top: -75px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1;
+            width: 130px;
+            height: auto;
+            transition: transform 0.3s;
+        }
+        .rectangle:hover {
+            transform: scale(1.1);
+        }
+        .rectangle:hover .post-image {
+            transform: scale(1.1) translateX(-45%);
+        }
+        .rectangle:hover .event-image {
+            transform: scale(1.1) translateX(-45%);
+        }
+        .rectangle:hover .vote-image {
+            transform: scale(1.1) translateX(-45%);
+        }
+        .rectangle:hover h2,
+        .rectangle:hover h3 {
+            color: #FFD700;
+            text-shadow: 2px 2px 4px rgba(0, 0, 255, 0.5);
+        }
+
+        .middle-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.coming-events {
+    width: 505px;
+    height: 120px; /* Fixed height */
+    border-radius: 8px;
+    background-color: #f8f8f8; /* Off-white background */
+    color: #002363; /* Blue text color */
+    text-align: center;
+    margin-top: 80px;
+    margin-left: -100px;
+    margin-right: -900px;
+    z-index: 0; /* Keep it below other content */
+    position: relative;
+    border-top: 40px solid #002363; /* Thicker blue top border to accommodate text */
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
+    padding-top: 0; /* Ensure content starts at the top of the rectangle */
+    overflow-y: auto; /* Enable vertical scrolling */
+}
+
+/* Styling for the scrollbar (works in Webkit browsers like Chrome, Safari) */
+.coming-events::-webkit-scrollbar {
+    width: 8px; /* Width of the scrollbar */
+}
+
+.coming-events::-webkit-scrollbar-track {
+    background: #f1f1f1; /* Background of the scrollbar track */
+}
+
+.coming-events::-webkit-scrollbar-thumb {
+    background: #888; /* Color of the scrollbar thumb */
+    border-radius: 10px; /* Rounded corners of the scrollbar thumb */
+}
+
+.coming-events::-webkit-scrollbar-thumb:hover {
+    background: #555; /* Color of the scrollbar thumb on hover */
+}
+
+
+.upcoming-title {
+    position: absolute;
+    top: -30px; /* Position inside the top border */
+    left: 15px; /* Align left */
+    font-size: 18px;
+    font-weight: bold;
+    color: #FFD700;
+    z-index: 1;
+}
+
+.coming-events p{
+    text-align: left;
+    margin: 5px 13px;
+    color: #000;
+}
+
+.top-content {
+    text-align: center;
+    margin-left: 158px;
+}
+
+
+        
+    </style>
+    <script src="https://www.gstatic.com/firebasejs/8.6.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.6.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.6.1/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.6.1/firebase-storage.js"></script>
+</head>
+<body>
+    <div class="top-container">
+        <div class="left-content">
+            <img src="picstest/raw_logo.png" alt="Logo" class="logo">
+            <h6>PAWS UP</h6>
+        </div>
+        
+        <div class="top-content">
+            <h1><a href="SAhome.html" style="text-decoration:none; color:#FFD700;">Home</a></h1>
+            <h2><a href="SApost.html" style="text-decoration:none; color:#fff;">Post</a></h2>
+            <h3><a href="SAevent.html" style="text-decoration:none; color:#fff;">Event</a></h3>
+            <h4><a href="SAlocker.html" style="text-decoration:none; color:#fff;">Locker</a> </h4>
+        </div>
+    
+        <div class="right-content">
+            <a href="#" class="top-image" onclick="toggleFriendRequests()">
+                <img src="picstest/ppl.png" alt="Req" class="top-image">
+            </a>
+            <div class="profile-icon" onclick="toggleDropdown()"></div>
+            <div class="dropdown-menu" id="dropdownMenu">
+                <a href="SAprofile.html">Profile</a>
+                <a href="index.html" id="logout-link">Logout</a>
+            
+            </div>
+        </div>
+    </div>
+    
+    <div class="friend-requests-popup" id="friendRequestsPopup">
+        <ul id="friendRequestsList">
+            <!-- Friend requests will be dynamically populated here -->
+        </ul>
+    </div>
+    
+    <div class="middle-container">
+        <div class="middle-text-container">
+            <h1 id="greeting"></h1>
+            <h2>SuperAdmin</h2>
+            <h3>Proclaims, Announcements and Wonders for Students are Up</h3>
+        </div>
+        
+        <div class="coming-events"> 
+            <div class="upcoming-title">Upcoming Events</div>
+            <div class="events-rectangle"> 
+                <p>NU Dasma Vibin' Auditons </p>
+                <p>BANYUHAY - Paskong Nationalian </p>
+                <p>NU Dasma Vibin' Auditons </p>
+                <p>BANYUHAY - Paskong Nationalian </p>
+                <p>NU Dasma Vibin' Auditons </p>
+                <p>BANYUHAY - Paskong Nationalian </p>
+                <p>NU Dasma Vibin' Auditons </p>
+                <p>BANYUHAY - Paskong Nationalian </p>
+            </div>
+        </div>
+        
+    
+    <div class="bottom-container">
+        <a href="SApost.html" style="text-decoration:none; color:#002366;">
+            <div class="rectangle">
+                <h2 style="font-weight: normal;">Post</h2>
+                <img src="picstest/post1.png" alt="Post Image" class="post-image">
+            </div>
+        </a>
+        <a href="SAevent.html" style="text-decoration:none; color:#002366;">
+            <div class="rectangle">
+                <h2 style="font-weight: normal;">Event</h2>
+                <img src="picstest/event1.png" alt="Event Image" class="event-image">
+            </div>
+        </a>
+        <a href="SAlocker.html" style="text-decoration:none; color:#002366;">
+            <div class="rectangle">
+                <img src="images/small.png" alt="Vote Image" class="vote-image">
+                <h2 style="font-weight: normal;">Locker</h2>
+            </div>
+        </a>
+    </div>
+    
+
+    <script>
+        // Initialize Firebase
+        var firebaseConfig = {
+            apiKey: "AIzaSyAj_kplUzi9kAHOOszUgWnYtd0YHLw-6WA",
+            authDomain: "fir-cli-3e270.firebaseapp.com",
+            projectId: "fir-cli-3e270",
+            storageBucket: "fir-cli-3e270.appspot.com",
+            messagingSenderId: "371609333904",
+            appId: "1:371609333904:web:02734adc1c9e2155a92815"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const auth = firebase.auth();
+
+
+        var greetingElement = document.getElementById('greeting');
+        var date = new Date();
+        var hours = date.getHours();
+
+        if (hours >= 0 && hours < 12) {
+            greetingElement.textContent = "Rise and Shine,";
+        } 
+        else if (hours >= 12 && hours < 17) {
+            greetingElement.textContent = "Making Afternoons Great,";
+        } 
+        else {
+            greetingElement.textContent = "Evening Vibes,";
+        }
+
+
+        auth.onAuthStateChanged(function(user) {
+    if (user) {
+        // User is signed in
+        var uid = user.uid;
+        db.collection('superadmins').doc(uid).get().then(function(doc) {
+            if (doc.exists) {
+                var profileImageUrl = doc.data().profileImage;
+                
+                if (profileImageUrl) {
+                    var profileIcon = document.querySelector('.profile-icon');
+                    profileIcon.style.backgroundImage = 'url(' + profileImageUrl + ')';
+                } else {
+                    console.log('No profile image URL found');
+                }
+            } else {
+                console.log('No such document');
+            }
+        }).catch(function(error) {
+            console.log('Error getting document:', error);
+        });
+    }
+});
+
+
+        document.getElementById('logout-link').addEventListener('click', function(event) {
+  event.preventDefault(); // Prevent the default link behavior
+  firebase.auth().signOut().then(function() {
+    // Sign-out successful, redirect to the sign-in page
+    window.location.href = 'index.html';
+  }).catch(function(error) {
+    // An error happened during sign-out
+    console.error('Error signing out:', error);
+  });
+});
+    
+        function toggleFriendRequests() {
+    var friendRequestsPopup = document.getElementById('friendRequestsPopup');
+    if (friendRequestsPopup.style.display === 'block') {
+      friendRequestsPopup.style.display = 'none';
+    } else {
+      friendRequestsPopup.style.display = 'block';
+      populateFriendRequests();
+    }
+  }
+
+  function populateFriendRequests() {
+    var friendRequestsList = document.getElementById('friendRequestsList');
+    friendRequestsList.innerHTML = '';
+
+    db.collection('admins').where('status', '==', 'x').get()
+      .then((querySnapshot) => {
+        querySnapshot.forEach((doc) => {
+          var data = doc.data();
+          var listItem = document.createElement('li');
+
+          var friendInfo = document.createElement('div');
+          friendInfo.classList.add('friend-info');
+
+          var friendName = document.createElement('h3');
+          friendName.textContent = data.orgName;
+
+          var requestTime = document.createElement('p');
+          requestTime.textContent = `Requested ${data.requested || 'some time ago'}`;
+
+          friendInfo.appendChild(friendName);
+          friendInfo.appendChild(requestTime);
+
+          var friendActions = document.createElement('div');
+          friendActions.classList.add('friend-actions');
+
+          var acceptButton = document.createElement('button');
+          acceptButton.classList.add('accept');
+          acceptButton.textContent = 'Accept';
+          acceptButton.onclick = function() {
+            db.collection('admins').doc(doc.id).update({
+              status: '/'
+            }).then(() => {
+              alert('Accepted ' + data.orgName);
+            }).catch((error) => {
+              console.error("Error updating document: ", error);
+            });
+          };
+
+          var denyButton = document.createElement('button');
+          denyButton.classList.add('deny');
+          denyButton.textContent = 'Deny';
+          denyButton.onclick = function() {
+        
+            alert('Denied ' + data.orgName);
+          };
+
+          friendActions.appendChild(acceptButton);
+          friendActions.appendChild(denyButton);
+
+          listItem.appendChild(friendInfo);
+          listItem.appendChild(friendActions);
+          friendRequestsList.appendChild(listItem);
+        });
+      })
+      .catch((error) => {
+        console.error("Error getting documents: ", error);
+      });
+  }
+
+
+  window.onclick = function(event) {
+    if (!event.target.matches('.top-image')) {
+      var friendRequestsPopup = document.getElementById('friendRequestsPopup');
+      if (friendRequestsPopup.style.display === 'block') {
+        friendRequestsPopup.style.display = 'none';
+      }
+    }
+    closeDropdowns(event);
+  }
+
+  function closeDropdowns(event) {
+    if (!event.target.matches('.profile-icon')) {
+      var dropdowns = document.getElementsByClassName('dropdown-menu');
+      for (var i = 0; i < dropdowns.length; i++) {
+        var openDropdown = dropdowns[i];
+        if (openDropdown.style.display === 'block') {
+          openDropdown.style.display = 'none';
+        }
+      }
+    }
+  }
+
+  function toggleDropdown() {
+    var dropdown = document.getElementById('dropdownMenu');
+    if (dropdown.style.display === 'block') {
+      dropdown.style.display = 'none';
+    } else {
+      dropdown.style.display = 'block';
+    }
+  }
+    </script>
+</body>
+</html>

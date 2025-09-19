@@ -1,0 +1,321 @@
+body, h1, h2, h3, h4, h5, h6, p, input, button, textarea {
+    font-family: 'Inter', sans-serif;
+  }
+  
+  body {
+    font-family: 'Inter', 'roboto' 'serif';
+    margin: 0;
+    padding: 0;
+    background-color: #E9EFFA;
+  }
+  
+  body::after {
+    content: "";
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    background-position: center;
+    opacity: 0.3;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: -1;
+  }
+  
+  .top-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    background-color: #CFDAEF;
+    padding: 12px 40px;
+    width: 100%;
+    height: 35px;
+    font-family: 'Inter', sans-serif;
+    z-index: 999;
+  }
+  
+  .top-content a:hover {
+    color: #fff !important;
+    text-shadow: 2px 2px 4px rgba(0, 0, 255, 0.5);
+  }
+  
+  .top-content {
+    display: flex;
+    justify-content: flex-start;
+    padding: 20px;
+  }
+  
+  .top-content h1,
+  .top-content h2,
+  .top-content h3,
+  .top-content h4 {
+    font-size: 28px;
+    font-family: 'Inter', sans-serif;
+    margin: 20px;
+    color: #002366;
+    letter-spacing: px;
+    margin-top: -17px;
+  }
+  
+  .top-content h6 {
+    font-size: 28px;
+    font-family: 'Inter', sans-serif;
+    margin-top: -17px;
+    margin-right: 450px;
+    position: absolute;
+    right: 0;
+    color: #002366;
+  }
+  
+  .top-content h1:hover,
+  .top-content h2:hover,
+  .top-content h3:hover,
+  .top-content h4:hover {
+    color: #fff;
+    text-shadow: 2px 2px 4px rgba(0, 0, 255, 0.5);
+  }
+  
+  .profile-icon {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    background-color: #fff;
+    border: 2px solid #002366;
+    background-size: cover;
+    cursor: pointer;
+    position: fixed;
+    margin-left: 1100px;
+    margin-top: -20px;
+    z-index: 9999;
+  }
+  
+  .main-profile-pic {
+    width: 204px;
+    height: 204px;
+    border-radius: 50%;
+    background-color: #fff;
+    border: 2px solid #002366;
+    background-size: cover;
+    cursor: pointer;
+    position: absolute;
+    top: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9999;
+  }
+  
+  .profile-text {
+    position: fixed;
+    margin-left: 1100px;
+    margin-top: 20px;
+    color: #002366;
+    font-family: 'Inter', sans-serif;
+  }
+  
+  .dropdown-menu {
+    display: none;
+    position: absolute;
+    top: 52px;
+    right: 0;
+    background-color: #fff;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+    border-radius: 5px;
+    overflow: hidden;
+    z-index: 10000;
+    width: 275px;
+    height: 100px;
+  }
+  
+  .dropdown-menu a {
+    display: block;
+    padding: 15px 20px;
+    color: #002366;
+    text-decoration: none;
+  }
+  
+  .dropdown-menu a:hover {
+    background-color: #f1f1f1;
+  }
+  
+  .logo {
+    width: 50px;
+    height: 50px;
+    margin-left: 755px;
+    margin-top: -25px;
+    position: fixed;
+  }
+  
+  .rectangle {
+    width: 1000px;
+    height: 190px;
+    background-color: #002363;
+    position: fixed;
+    top: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+  }
+  
+  .rectangle .profile-icon {
+    margin: 0;
+    margin-top: 180px;
+    width: 200px;
+    height: 200px;
+  }
+  
+  .rectangle h1 {
+    margin: 0;
+    margin-top: 450px;
+    margin-left: 0;
+    font-size: 40px;
+    color: #fafafa;
+    position: fixed;
+  }
+  
+  .rectangle p {
+    margin: 0;
+    margin-top: 520px;
+    margin-left: 0;
+    position: fixed;
+  }
+  
+  .rectangle .button {
+    background-color: #fff;
+    color: #002363;
+    padding: 10px 20px;
+    text-align: center;
+    text-decoration: none;
+    display: inline-block;
+    font-size: 16px;
+    margin: 0px 5px;
+    margin-top: 700px;
+    cursor: pointer;
+    border-radius: 5px;
+    outline: 1px solid #002363;
+  }
+  
+  .rectangle .button:hover {
+    background-color: #f1f1f1;
+    color: #002363;
+  }
+  
+  .spinner {
+    border: 6px solid #f3f3f3;
+    border-top: 6px solid #3498db;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    animation: spin 2s linear infinite;
+    position: absolute;
+    top: 65%;
+    left: 47%;
+    transform: translate(-50%, -50%);
+    z-index: 10000;
+    display: none;
+  }
+  
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+  
+  .fa-camera {
+    position: absolute;
+    bottom: -80px;
+    right: 46%;
+    transform: translate(-50%, -50%);
+    color: black;
+    cursor: pointer;
+  }
+  
+  /* Popup Styles */
+  .popup {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: white;
+    padding: 20px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    z-index: 1000;
+  }
+  
+  .popup-content {
+    position: relative;
+  }
+  
+  .close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    font-size: 20px;
+    cursor: pointer;
+  }
+  
+  .form-group {
+    margin-bottom: 15px;
+  }
+  
+  .form-group label {
+    display: block;
+    margin-bottom: 5px;
+  }
+  
+  .form-group input {
+    width: 100%;
+    padding: 10px;
+    box-sizing: border-box;
+  }
+  
+  .toggle-password {
+    position: absolute;
+    right: 10px;
+    top: 35px;
+    cursor: pointer;
+  }
+  
+  button {
+    padding: 10px 20px;
+    background-color: #002363;
+    color: white;
+    border: none;
+    cursor: pointer;
+  }
+  
+  button:hover {
+    background-color: #001a4d;
+  }
+  
+  #snackbar {
+    visibility: hidden;
+    min-width: 250px;
+    margin-left: -125px;
+    background-color: #333;
+    color: #fff;
+    text-align: center;
+    border-radius: 2px;
+    padding: 16px;
+    position: fixed;
+    z-index: 1;
+    left: 50%;
+    bottom: 30px;
+  }
+  
+  #snackbar.show {
+    visibility: visible;
+    -webkit-animation: fadein 0.5s, fadeout 0.5s 2.5s;
+    animation: fadein 0.5s, fadeout 0.5s 2.5s;
+  }
+  
+  @-webkit-keyframes fadein {
+    from {bottom: 0; opacity: 0;}
+    to {bottom: 30px;
+    }
+}

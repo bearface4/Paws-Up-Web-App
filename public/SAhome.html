@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home - Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="SAtop.css">
+    <link rel="stylesheet" href="SAhome.css">
+
+    <script src="https://www.gstatic.com/firebasejs/8.6.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.6.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.6.1/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.6.1/firebase-storage.js"></script>
+</head>
+<body>
+    <div class="top-container">
+        <div class="left-content">
+            <img src="picstest/raw_logo.png" alt="Logo" class="logo">
+            <h6>PAWS UP</h6>
+        </div>
+        
+        <div class="top-content">
+            <h1><a href="SAhome.html" style="text-decoration:none; color:#FFD700;">Home</a></h1>
+            <h2><a href="SApost.html" style="text-decoration:none; color:#fff;">Post</a></h2>
+            <h3><a href="SAevent.html" style="text-decoration:none; color:#fff;">Event</a></h3>
+            <h4><a href="SAlocker.html" style="text-decoration:none; color:#fff;">Locker</a> </h4>
+        </div>
+    
+        <div class="right-content">
+            <a href="#" class="top-image" onclick="toggleFriendRequests()">
+                <img src="picstest/ppl.png" alt="Req" class="top-image">
+            </a>
+            <div class="profile-icon" onclick="toggleDropdown()"></div>
+            <div class="dropdown-menu" id="dropdownMenu">
+                <a href="SAprofile.html">Profile</a>
+                <a href="index.html" id="logout-link">Logout</a>
+            
+            </div>
+        </div>
+    </div>
+    
+    <div class="friend-requests-popup" id="friendRequestsPopup">
+        <ul id="friendRequestsList">
+            <!-- Friend requests will be dynamically populated here -->
+        </ul>
+    </div>
+    
+    <div class="middle-container">
+        <div class="middle-text-container">
+            <h1 id="greeting"></h1>
+            <h2>SuperAdmin</h2>
+            <h3>Proclaims, Announcements and Wonders for Students are Up</h3>
+        </div>
+        
+        <div class="coming-events"> 
+            <div class="upcoming-title">Upcoming Events</div>
+            <div class="events-rectangle"> 
+                <p>NU Dasma Vibin' Auditons </p>
+                <p>BANYUHAY - Paskong Nationalian </p>
+                <p>NU Dasma Vibin' Auditons </p>
+                <p>BANYUHAY - Paskong Nationalian </p>
+                <p>NU Dasma Vibin' Auditons </p>
+                <p>BANYUHAY - Paskong Nationalian </p>
+                <p>NU Dasma Vibin' Auditons </p>
+                <p>BANYUHAY - Paskong Nationalian </p>
+            </div>
+        </div>
+        
+    
+    <div class="bottom-container">
+        <a href="SApost.html" style="text-decoration:none; color:#002366;">
+            <div class="rectangle">
+                <h2 style="font-weight: normal;">Post</h2>
+                <img src="picstest/post1.png" alt="Post Image" class="post-image">
+            </div>
+        </a>
+        <a href="SAevent.html" style="text-decoration:none; color:#002366;">
+            <div class="rectangle">
+                <h2 style="font-weight: normal;">Event</h2>
+                <img src="picstest/event1.png" alt="Event Image" class="event-image">
+            </div>
+        </a>
+        <a href="SAlocker.html" style="text-decoration:none; color:#002366;">
+            <div class="rectangle">
+                <img src="images/small.png" alt="Vote Image" class="vote-image">
+                <h2 style="font-weight: normal;">Locker</h2>
+            </div>
+        </a>
+    </div>
+    
+
+    <script>
+        // Initialize Firebase
+        var firebaseConfig = {
+            apiKey: "AIzaSyAj_kplUzi9kAHOOszUgWnYtd0YHLw-6WA",
+            authDomain: "fir-cli-3e270.firebaseapp.com",
+            projectId: "fir-cli-3e270",
+            storageBucket: "fir-cli-3e270.appspot.com",
+            messagingSenderId: "371609333904",
+            appId: "1:371609333904:web:02734adc1c9e2155a92815"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const auth = firebase.auth();
+
+
+        var greetingElement = document.getElementById('greeting');
+        var date = new Date();
+        var hours = date.getHours();
+
+        if (hours >= 0 && hours < 12) {
+            greetingElement.textContent = "Rise and Shine,";
+        } 
+        else if (hours >= 12 && hours < 17) {
+            greetingElement.textContent = "Making Afternoons Great,";
+        } 
+        else {
+            greetingElement.textContent = "Evening Vibes,";
+        }
+
+
+        auth.onAuthStateChanged(function(user) {
+    if (user) {
+        // User is signed in
+        var uid = user.uid;
+        db.collection('superadmins').doc(uid).get().then(function(doc) {
+            if (doc.exists) {
+                var profileImageUrl = doc.data().profileImage;
+                
+                if (profileImageUrl) {
+                    var profileIcon = document.querySelector('.profile-icon');
+                    profileIcon.style.backgroundImage = 'url(' + profileImageUrl + ')';
+                } else {
+                    console.log('No profile image URL found');
+                }
+            } else {
+                console.log('No such document');
+            }
+        }).catch(function(error) {
+            console.log('Error getting document:', error);
+        });
+    }
+});
+
+
+        document.getElementById('logout-link').addEventListener('click', function(event) {
+  event.preventDefault(); // Prevent the default link behavior
+  firebase.auth().signOut().then(function() {
+    // Sign-out successful, redirect to the sign-in page
+    window.location.href = 'index.html';
+  }).catch(function(error) {
+    // An error happened during sign-out
+    console.error('Error signing out:', error);
+  });
+});
+    
+        function toggleFriendRequests() {
+    var friendRequestsPopup = document.getElementById('friendRequestsPopup');
+    if (friendRequestsPopup.style.display === 'block') {
+      friendRequestsPopup.style.display = 'none';
+    } else {
+      friendRequestsPopup.style.display = 'block';
+      populateFriendRequests();
+    }
+  }
+
+  function populateFriendRequests() {
+    var friendRequestsList = document.getElementById('friendRequestsList');
+    friendRequestsList.innerHTML = '';
+
+    db.collection('admins').where('status', '==', 'x').get()
+      .then((querySnapshot) => {
+        querySnapshot.forEach((doc) => {
+          var data = doc.data();
+          var listItem = document.createElement('li');
+
+          var friendInfo = document.createElement('div');
+          friendInfo.classList.add('friend-info');
+
+          var friendName = document.createElement('h3');
+          friendName.textContent = data.orgName;
+
+          var requestTime = document.createElement('p');
+          requestTime.textContent = `Requested ${data.requested || 'some time ago'}`;
+
+          friendInfo.appendChild(friendName);
+          friendInfo.appendChild(requestTime);
+
+          var friendActions = document.createElement('div');
+          friendActions.classList.add('friend-actions');
+
+          var acceptButton = document.createElement('button');
+          acceptButton.classList.add('accept');
+          acceptButton.textContent = 'Accept';
+          acceptButton.onclick = function() {
+            db.collection('admins').doc(doc.id).update({
+              status: '/'
+            }).then(() => {
+              alert('Accepted ' + data.orgName);
+            }).catch((error) => {
+              console.error("Error updating document: ", error);
+            });
+          };
+
+          var denyButton = document.createElement('button');
+          denyButton.classList.add('deny');
+          denyButton.textContent = 'Deny';
+          denyButton.onclick = function() {
+        
+            alert('Denied ' + data.orgName);
+          };
+
+          friendActions.appendChild(acceptButton);
+          friendActions.appendChild(denyButton);
+
+          listItem.appendChild(friendInfo);
+          listItem.appendChild(friendActions);
+          friendRequestsList.appendChild(listItem);
+        });
+      })
+      .catch((error) => {
+        console.error("Error getting documents: ", error);
+      });
+  }
+
+
+  window.onclick = function(event) {
+    if (!event.target.matches('.top-image')) {
+      var friendRequestsPopup = document.getElementById('friendRequestsPopup');
+      if (friendRequestsPopup.style.display === 'block') {
+        friendRequestsPopup.style.display = 'none';
+      }
+    }
+    closeDropdowns(event);
+  }
+
+  function closeDropdowns(event) {
+    if (!event.target.matches('.profile-icon')) {
+      var dropdowns = document.getElementsByClassName('dropdown-menu');
+      for (var i = 0; i < dropdowns.length; i++) {
+        var openDropdown = dropdowns[i];
+        if (openDropdown.style.display === 'block') {
+          openDropdown.style.display = 'none';
+        }
+      }
+    }
+  }
+
+  function toggleDropdown() {
+    var dropdown = document.getElementById('dropdownMenu');
+    if (dropdown.style.display === 'block') {
+      dropdown.style.display = 'none';
+    } else {
+      dropdown.style.display = 'block';
+    }
+  }
+    </script>
+</body>
+</html>

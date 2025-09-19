@@ -1,0 +1,124 @@
+.bottom-container {
+    display: flex;
+    font-size: 35px;
+    color: #002366;
+    justify-content: flex-end;
+    margin-top: 370px; /* Adjusted margin-top to move the containers down */
+    margin-left: 50px;
+    margin-right: 50px;
+}
+
+.rectangle {
+    position: relative; /* Make the container relative */
+    width: 200px; /* Adjusted width */
+    height: 240px; /* Adjusted height */
+    border-radius: 30px;
+    margin-bottom: 50px;
+    background-color: #CFDAEF;
+    text-align: center;
+    line-height: 240px; /* Center content vertically */
+    transition: transform 0.3s; /* Added transition for smooth effect */
+    margin-right: 30px; /* Added margin between containers */
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end; /* Align text to the bottom */
+}
+
+.rectangle h2 {
+    margin-bottom: -50px; /* Adjust this value as needed */
+}
+
+.middle-text-container {
+    text-align: left;
+    padding: 20px;
+    margin-left: 30px; /* Add margin to the left of the middle text */
+    margin-bottom: 245px; /* Align to the bottom */
+    position: absolute; /* Position absolutely */
+    bottom: 0; /* Align to the bottom of the parent */
+    width: calc(100% - 80px); /* Adjusted width to match the container width */
+}
+
+.middle-text-container h1 {
+    font-size: 33px;
+    color: #CFDAEF;
+    margin-bottom: -5px;
+}
+
+.middle-text-container h2 {
+    font-size: 95px;
+    color: #fff;
+    margin: 0;
+}
+
+.middle-text-container h3 {
+    font-size: 18px;
+    color: #CFDAEF;
+    margin: 0;
+}
+
+.post-image {
+    position: absolute;
+    top: -100px; /* Adjusted position to move image up */
+    left: 63%; /* Adjusted left position to move image to the right */
+    transform: translateX(-50%);
+    z-index: 1; /* Change z-index to bring image to front */
+    width: 220px; /* Set the width of the image */
+    height: auto; /* Maintain aspect ratio */
+    transition: transform 0.3s; /* Added transition for smooth effect */
+}
+
+.event-image {
+    position: absolute;
+    top: -135px; /* Adjusted position to move image up */
+    left: 50%; /* Adjusted left position to move image to the right */
+    transform: translateX(-50%);
+    z-index: 1; /* Change z-index to bring image to front */
+    width: 290px; /* Set the width of the image */
+    height: auto; /* Maintain aspect ratio */
+    transition: transform 0.3s; /* Added transition for smooth effect */
+}
+
+.rectangle:hover {
+    transform: scale(1.1); /* Scale up by 10% on hover */
+}
+
+.rectangle:hover .post-image {
+    transform: scale(1.1) translateX(-45%); /* Scale up by 10% and maintain position on hover */
+}
+
+.rectangle:hover .event-image {
+    transform: scale(1.1) translateX(-45%); /* Scale up by 10% and maintain position on hover */
+}
+
+
+/* Hover effect for text color and shadow */
+.rectangle:hover h2,
+.rectangle:hover h3 {
+    color: #FFD700; /* Change text color to white on hover */
+    text-shadow: 2px 2px 4px rgba(0, 0, 255, 0.5); /* Add blue shadow on hover */
+}
+
+.popup-container {
+    position: absolute;
+    top: -200px; /* Position above the rectangle */
+    left: 50%;
+    transform: translateX(-50%);
+    width: 200px; /* Set width to 200px */
+    padding: 10px;
+    background-color: rgba(255, 255, 255, 0.8);
+    border-radius: 10px;
+    display: none; /* Hide by default */
+    z-index: 999; /* Ensure popup is above other content */
+}
+
+/* Show popup when rectangle is hovered */
+.rectangle:hover .popup-container {
+    display: block;
+}
+
+/* Popup content styles */
+.popup-content {
+    font-size: 16px;
+    color: #002366;
+    line-height: 20px; /* Adjust line height as needed */
+}

@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Post</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <link rel="stylesheet" href="top.css">
+  <link rel="stylesheet" href="post.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/8.6.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.6.1/firebase-firestore.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.6.1/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.6.1/firebase-storage.js"></script>
+  <!-- Image Compression Library -->
+  <script src="https://cdn.jsdelivr.net/npm/browser-image-compression@2.0.2/dist/browser-image-compression.js"></script>
+</head>
+<body>
+
+  <div class="search-filter-container">
+    <input type="text" id="search-bar" placeholder="Search...">
+    <button id="filter-button"><i class="fas fa-filter"></i></button>
+  </div>
+
+  <div class="top-container">
+    <div class="left-content">
+      <a href="home.html" style="display: flex; align-items: center; text-decoration: none; color: inherit;">
+        <img src="picstest/raw_logo.png" alt="Logo" class="logo">
+        <h6>PAWS UP</h6>
+      </a>
+    </div>
+    
+    
+    <div class="top-content">
+        <h1><a href="home.html" style="text-decoration:none; color:#002363;">Home</a></h1>
+        <h2><a href="post.html" style="text-decoration:none; color:#fff;">Post</a></h2>
+        <h3><a href="event.html" style="text-decoration:none; color:#002363;">Event</a></h3>
+    </div>
+
+    <div class="right-content">
+        <div class="profile-icon" onclick="toggleDropdown()"></div>
+        <div class="dropdown-menu" id="dropdownMenu">
+            <a href="profile.html">Profile</a>
+            <a href="index.html" id="logout-link">Logout</a>
+        </div>
+    </div>
+  </div>
+
+  <div class="rectangle-container" id="rectangle-container">
+    
+    <div class="button-container">
+      <div class="button-background">
+        <div class="title-text">Post an...</div>
+        <div class="button-row">
+          <button class="button button-primary" id="announcement-button"><i class="fas fa-pencil-alt"></i> Announcement</button>
+          <button class="button button-secondary" id="event-button"><i class="fas fa-chart-bar"></i> Event</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="second-rectangle-container" id="second-rectangle-container">
+      <div class="swiper-container">
+          <div class="swiper-wrapper">
+              <div class="swiper-slide"><img src="image1.jpg" alt="Image 1"></div>
+              <div class="swiper-slide"><img src="image2.jpg" alt="Image 2"></div>
+              <div class="swiper-slide"><img src="image3.jpg" alt="Image 3"></div>
+          </div>
+          <div class="swiper-pagination"></div>
+          <div class="swiper-button-next"></div>
+          <div class="swiper-button-prev"></div>
+      </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirmationModal" class="modal">
+      <div class="modal-content">
+        <span class="close-button" id="closeConfirmationModal">&times;</span>
+        <p>Are you sure you want to delete this post?</p>
+        <div class="button-group"> <!-- Wrapper for the buttons -->
+          <button id="confirmDelete" class="confirm-delete-btn">Yes</button>
+          <button id="cancelDelete" class="cancel-delete-btn">No</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Announcement Popup Card -->
+    <div id="announcement-popup-card" class="popup-card" style="display: none;">
+      <div class="popup-content">
+        <span class="close-button">&times;</span>
+        <h2 id="announcement-popup-title">Post an Announcement</h2>
+        <div class="filter-button-container">
+          <button class="filter-btn" onclick="toggleFilterDropdown('event-filter-dropdown-announcement')">
+            <i class="fas fa-globe"></i> Everyone
+          </button>
+          <div id="event-filter-dropdown-announcement" class="filter-dropdown" style="display: none;">
+            <a href="#" onclick="setFilter('event-filter-dropdown-announcement', 'Everyone')">Everyone</a>
+            <a href="#" onclick="toggleSubmenu('school-submenu-announcement')">School</a>
+            <div id="school-submenu-announcement" class="filter-submenu" style="display: none;">
+              <a href="#" onclick="setFilter('event-filter-dropdown-announcement', 'SECA')">SECA</a>
+              <a href="#" onclick="setFilter('event-filter-dropdown-announcement', 'SASE')">SASE</a>
+              <a href="#" onclick="setFilter('event-filter-dropdown-announcement', 'SBMA')">SBMA</a>
+              <a href="#" onclick="setFilter('event-filter-dropdown-announcement', 'SHS')">SHS</a>
+            </div>
+            <a href="#" onclick="toggleSubmenu('department-submenu-announcement')">Department</a>
+            <div id="department-submenu-announcement" class="filter-submenu" style="display: none;">
+              <a href="#" onclick="setFilter('event-filter-dropdown-announcement', 'BS-CE')">Civil Engineering</a>
+              <a href="#" onclick="setFilter('event-filter-dropdown-announcement', 'BS-ARCH')">Architecture</a>
+              <a href="#" onclick="setFilter('event-filter-dropdown-announcement', 'BS IT-MWA')">Information Technology</a>
+              <a href="#" onclick="setFilter('event-filter-dropdown-announcement', 'BS CS-ML')">Computer Science</a>
+              <a href="#" onclick="setFilter('event-filter-dropdown-announcement', 'BS-CPE')">Computer Engineering</a>
+              <a href="#" onclick="setFilter('event-filter-dropdown-announcement', 'BS-PSY')">Psychology</a>
+              <a href="#" onclick="setFilter('event-filter-dropdown-announcement', 'BS-PED')">Physical Education</a>
+              <a href="#" onclick="setFilter('event-filter-dropdown-announcement', 'AB-COMM')">AB Communication</a>
+              <a href="#" onclick="setFilter('event-filter-dropdown-announcement', 'BS-Accountancy')">Accountancy</a>
+              <a href="#" onclick="setFilter('event-filter-dropdown-announcement', 'BS BA-FinMgt')">Financial Management</a>
+              <a href="#" onclick="setFilter('event-filter-dropdown-announcement', 'BS-MA')">Marketing Management</a>
+              <a href="#" onclick="setFilter('event-filter-dropdown-announcement', 'BS-TM')">Tourism Management</a>
+              <a href="#" onclick="setFilter('event-filter-dropdown-announcement', 'BS-HM')">Hospitality Management</a>
+              <a href="#" onclick="setFilter('event-filter-dropdown-announcement', 'MM')">Masters In Management</a>
+              <a href="#" onclick="setFilter('event-filter-dropdown-announcement', 'ABM')">ABM</a>
+              <a href="#" onclick="setFilter('event-filter-dropdown-announcement', 'STEM')">STEM</a>
+              <a href="#" onclick="setFilter('event-filter-dropdown-announcement', 'HUMSS')">HUMSS</a>
+            </div>
+          </div>
+        </div>
+        <textarea id="announcement-description-input" class="input-text auto-expand" placeholder="Announcement Description"></textarea>
+        <input type="file" id="announcement-image-input" accept="image/*" multiple>
+        <div class="button-container">
+          <button class="button button-primary" id="announcement-post-button"><i class="fas fa-edit"></i> Post</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Event Popup Card -->
+    <div id="event-popup-card" class="popup-card" style="display: none;">
+      <div class="popup-content">
+        <span class="close-button">&times;</span>
+        <h2 id="event-popup-title">Post an Event</h2>
+        <div class="filter-button-container">
+          <button class="filter-btn" onclick="toggleFilterDropdown('event-filter-dropdown-event')">
+            <i class="fas fa-globe"></i> Everyone
+          </button>
+          <div id="event-filter-dropdown-event" class="filter-dropdown" style="display: none;">
+            <a href="#" onclick="setFilter('event-filter-dropdown-event', 'Everyone')">Everyone</a>
+            <a href="#" onclick="toggleSubmenu('school-submenu-event')">School</a>
+            <div id="school-submenu-event" class="filter-submenu" style="display: none;">
+              <a href="#" onclick="setFilter('event-filter-dropdown-event', 'SECA')">SECA</a>
+              <a href="#" onclick="setFilter('event-filter-dropdown-event', 'SASE')">SASE</a>
+              <a href="#" onclick="setFilter('event-filter-dropdown-event', 'SBMA')">SBMA</a>
+              <a href="#" onclick="setFilter('event-filter-dropdown-event', 'SHS')">SHS</a>
+            </div>
+
+            <a href="#" onclick="toggleSubmenu('department-submenu-event')">Department</a>
+            <div id="department-submenu-event" class="filter-submenu" style="display: none;">
+              <a href="#" onclick="setFilter('event-filter-dropdown-event', 'BS-CE')">Civil Engineering</a>
+              <a href="#" onclick="setFilter('event-filter-dropdown-event', 'BS-ARCH')">Architecture</a>
+              <a href="#" onclick="setFilter('event-filter-dropdown-event', 'BS IT-MWA')">Information Technology</a>
+              <a href="#" onclick="setFilter('event-filter-dropdown-event', 'BS CS-ML')">Computer Science</a>
+              <a href="#" onclick="setFilter('event-filter-dropdown-event', 'BS-CPE')">Computer Engineering</a>
+              <a href="#" onclick="setFilter('event-filter-dropdown-event', 'BS-PSY')">Psychology</a>
+              <a href="#" onclick="setFilter('event-filter-dropdown-event', 'BS-PED')">Physical Education</a>
+              <a href="#" onclick="setFilter('event-filter-dropdown-event', 'AB-COMM')">AB Communication</a>
+              <a href="#" onclick="setFilter('event-filter-dropdown-event', 'BS-Accountancy')">Accountancy</a>
+              <a href="#" onclick="setFilter('event-filter-dropdown-event', 'BS BA-FinMgt')">Financial Management</a>
+              <a href="#" onclick="setFilter('event-filter-dropdown-event', 'BS-MA')">Marketing Management</a>
+              <a href="#" onclick="setFilter('event-filter-dropdown-event', 'BS-TM')">Tourism Management</a>
+              <a href="#" onclick="setFilter('event-filter-dropdown-event', 'BS-HM')">Hospitality Management</a>
+              <a href="#" onclick="setFilter('event-filter-dropdown-event', 'MM')">Masters In Management</a>
+              <a href="#" onclick="setFilter('event-filter-dropdown-event', 'ABM')">ABM</a>
+              <a href="#" onclick="setFilter('event-filter-dropdown-event', 'STEM')">STEM</a>
+              <a href="#" onclick="setFilter('event-filter-dropdown-event', 'HUMSS')">HUMSS</a>
+            </div>
+          </div>
+        </div>
+        <input type="text" id="event-title-input" class="input-text" placeholder="Event Title">
+        <textarea id="event-description-input" class="input-text auto-expand" placeholder="Event Description"></textarea>
+        <input type="text" id="event-link-input" class="input-text" placeholder="Event Link (Please include https://)">
+        <input type="file" id="event-image-input" accept="image/*" multiple>
+        <div class="button-container">
+          <button class="button button-primary" id="event-post-button"><i class="fas fa-edit"></i> Post</button>
+        </div>
+      </div>
+    </div>
+    <div id="snackbar"></div>
+    <div id="loader" class="loader" style="display: none;"></div>
+
+    <!-- Image Modal -->
+    <div id="imageModal" class="modal">
+      <span class="close-button" id="closeImageModal">&times;</span>
+      <img class="modal-content" id="modalImage">
+    </div>
+
+  </div>
+
+  <!-- Swiper JS -->
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Initialize Firebase
+      var firebaseConfig = {
+        apiKey: "AIzaSyAj_kplUzi9kAHOOszUgWnYtd0YHLw-6WA",
+        authDomain: "fir-cli-3e270.firebaseapp.com",
+        projectId: "fir-cli-3e270",
+        storageBucket: "fir-cli-3e270.appspot.com",
+        messagingSenderId: "371609333904",
+        appId: "1:371609333904:web:02734adc1c9e2155a92815"
+      };
+      firebase.initializeApp(firebaseConfig);
+      const db = firebase.firestore();
+      const auth = firebase.auth();
+
+      // Initialize Swiper for the main slider
+      const mainSwiper = new Swiper('.swiper-container', {
+        direction: 'horizontal',
+        loop: true,
+        pagination: {
+          el: '.swiper-pagination',
+          clickable: true,
+        },
+        navigation: {
+          nextEl: '.swiper-button-next',
+          prevEl: '.swiper-button-prev',
+        },
+        scrollbar: {
+          el: '.swiper-scrollbar',
+        },
+      });
+
+      // Image Modal Handling
+      const imageModal = document.getElementById('imageModal');
+      const modalImage = document.getElementById('modalImage');
+      const closeImageModal = document.getElementById('closeImageModal');
+
+      document.querySelectorAll('.swiper-slide img').forEach(img => {
+        img.addEventListener('click', function() {
+          imageModal.style.display = 'block';
+          modalImage.src = this.src;
+        });
+      });
+
+      if (closeImageModal) {
+        closeImageModal.onclick = function() {
+          imageModal.style.display = 'none';
+        }
+      }
+
+      // Close the image modal when clicking outside the image
+      window.onclick = function(event) {
+        if (event.target == imageModal) {
+          imageModal.style.display = 'none';
+        }
+      }
+
+      // Loader Positioning Function
+      function showLoader(buttonId) {
+        const postButton = document.getElementById(buttonId);
+        const loader = document.getElementById('loader');
+        if (postButton && loader) {
+          const rect = postButton.getBoundingClientRect();
+          loader.style.top = `${rect.top + window.scrollY}px`;
+          loader.style.left = `${rect.left + window.scrollX}px`;
+          loader.style.display = 'block';
+        }
+      }
+
+      function hideLoader() {
+        const loader = document.getElementById('loader');
+        if (loader) {
+          loader.style.display = 'none';
+        }
+      }
+
+      // Snackbar Function
+      function showSnackbar(message) {
+        const snackbar = document.getElementById('snackbar');
+        if (snackbar) {
+          snackbar.textContent = message;
+          snackbar.className = 'show';
+          setTimeout(() => {
+            snackbar.className = snackbar.className.replace('show', '');
+          }, 3000);
+        }
+      }
+
+      // Toggle Dropdown Menu
+      window.toggleDropdown = function() {
+        const dropdown = document.getElementById('dropdownMenu');
+        if (dropdown.style.display === 'block') {
+          dropdown.style.display = 'none';
+        } else {
+          dropdown.style.display = 'block';
+        }
+      }
+
+      // Close Dropdown if Clicked Outside
+      window.onclick = function(event) {
+        // Close profile dropdown
+        if (!event.target.matches('.profile-icon')) {
+          const dropdowns = document.getElementsByClassName('dropdown-menu');
+          for (let i = 0; i < dropdowns.length; i++) {
+            const openDropdown = dropdowns[i];
+            if (openDropdown.style.display === 'block') {
+              openDropdown.style.display = 'none';
+            }
+          }
+        }
+
+        // Close Announcement Popup
+        const announcementPopup = document.getElementById('announcement-popup-card');
+        if (announcementPopup && event.target === announcementPopup) {
+          announcementPopup.style.display = 'none';
+        }
+
+        // Close Event Popup
+        const eventPopup = document.getElementById('event-popup-card');
+        if (eventPopup && event.target === eventPopup) {
+          eventPopup.style.display = 'none';
+        }
+
+        // Close Filter Dropdowns if Clicked Outside
+        if (!event.target.matches('.filter-btn')) {
+          const filterDropdowns = document.getElementsByClassName('filter-dropdown');
+          for (let i = 0; i < filterDropdowns.length; i++) {
+            const openDropdown = filterDropdowns[i];
+            if (openDropdown.style.display === 'block') {
+              openDropdown.style.display = 'none';
+            }
+          }
+        }
+      }
+
+      // Toggle Filter Dropdown
+      window.toggleFilterDropdown = function(dropdownId) {
+        const dropdown = document.getElementById(dropdownId);
+        if (dropdown.style.display === 'block') {
+          dropdown.style.display = 'none';
+        } else {
+          dropdown.style.display = 'block';
+        }
+      }
+
+      // Toggle Submenu
+      window.toggleSubmenu = function(submenuId) {
+        const submenu = document.getElementById(submenuId);
+        if (submenu.style.display === 'block') {
+          submenu.style.display = 'none';
+        } else {
+          submenu.style.display = 'block';
+        }
+      }
+
+      // Set Filter
+      window.setFilter = function(dropdownId, filterText) {
+        const dropdown = document.getElementById(dropdownId);
+        const button = dropdown.previousElementSibling;
+        button.innerHTML = '<i class="fas fa-globe"></i> ' + filterText;
+        dropdown.style.display = 'none';
+      }
+
+      // Initialize Filters Based on User's School
+      async function initializeFilters() {
+        try {
+          const userSchool = await getCurrentUserSchool();
+          setFilterOptions(userSchool);
+        } catch (error) {
+          console.error('Error initializing filters:', error);
+        }
+      }
+
+      initializeFilters();
+
+      function getCurrentUserSchool() {
+        return new Promise((resolve, reject) => {
+          auth.onAuthStateChanged((user) => {
+            if (user) {
+              const userId = user.uid;
+              const userRef = db.collection('admins').doc(userId);
+              userRef.get().then((doc) => {
+                if (doc.exists) {
+                  const userData = doc.data();
+                  resolve(userData.school);
+                } else {
+                  reject('No data available');
+                }
+              }).catch((error) => {
+                reject(error);
+              });
+            } else {
+              reject('No user is signed in');
+            }
+          });
+        });
+      }
+
+      // Filters Object
+      const filters = {
+        SHS: ['Everyone', 'SHS', 'ABM', 'STEM', 'HUMSS'],
+        SECA: ['Everyone', 'SECA', 'Computer Engineering', 'Architecture', 'Civil Engineering', 'Computer Science', 'Information Technology'],
+        SASE: ['Everyone', 'SASE', 'Psychology', 'Physical Education', 'AB Communication'],
+        SBMA: ['Everyone', 'SBMA', 'Accountancy', 'Marketing Management', 'Financial Management', 'Hospitality Management', 'Tourism Management', 'Masters in Management'],
+        NonRSO: ['Everyone']
+      };
+
+      function setFilterOptions(userSchool) {
+        const departmentSubmenuAnnouncement = document.getElementById('department-submenu-announcement');
+        const schoolSubmenuAnnouncement = document.getElementById('school-submenu-announcement');
+        const departmentSubmenuEvent = document.getElementById('department-submenu-event');
+        const schoolSubmenuEvent = document.getElementById('school-submenu-event');
+
+
+
+                  // Hide department and school menus if the user belongs to NonRSO
+          if (userSchool === 'NonRSO') {
+            // Hide both the department and school filter options
+            if (departmentSubmenuAnnouncement) departmentSubmenuAnnouncement.style.display = 'none';
+            if (schoolSubmenuAnnouncement) schoolSubmenuAnnouncement.style.display = 'none';
+            if (departmentSubmenuEvent) departmentSubmenuEvent.style.display = 'none';
+            if (schoolSubmenuEvent) schoolSubmenuEvent.style.display = 'none';
+
+            // Disable filter buttons and set to 'Everyone
+            const filterButtonAnnouncement = document.querySelector('#announcement-popup-card .filter-btn');
+            if (filterButtonAnnouncement) {
+              filterButtonAnnouncement.disabled = true; // Disable filter button
+              filterButtonAnnouncement.innerHTML = '<i class="fas fa-globe"></i> Everyone'; // Set to 'Everyone'
+            }
+
+            const filterButtonEvent = document.querySelector('#event-popup-card .filter-btn');
+            if (filterButtonEvent) {
+              filterButtonEvent.disabled = true; // Disable filter button
+              filterButtonEvent.innerHTML = '<i class="fas fa-globe"></i> Everyone'; // Set to 'Everyone'
+            }
+
+            return;
+          }
+
+
+
+        // Filter department submenu for announcements
+        const departmentLinksAnnouncement = departmentSubmenuAnnouncement.getElementsByTagName('a');
+        const allowedDepartmentsAnnouncement = filters[userSchool] || [];
+
+        for (let link of departmentLinksAnnouncement) {
+          link.style.display = 'block';
+          const linkText = link.textContent.trim();
+          if (!allowedDepartmentsAnnouncement.includes(linkText) && linkText !== 'Everyone') {
+            link.style.display = 'none';
+          }
+        }
+
+        // Filter school submenu for announcements
+        const schoolLinksAnnouncement = schoolSubmenuAnnouncement.getElementsByTagName('a');
+
+        for (let link of schoolLinksAnnouncement) {
+          link.style.display = 'none';
+          const filterValue = link.textContent.trim();
+          if (filterValue === userSchool || filterValue === 'Everyone') {
+            link.style.display = 'block';
+          }
+        }
+
+        // Filter department submenu for events
+        const departmentLinksEvent = departmentSubmenuEvent.getElementsByTagName('a');
+        const allowedDepartmentsEvent = filters[userSchool] || [];
+
+        for (let link of departmentLinksEvent) {
+          link.style.display = 'block';
+          const linkText = link.textContent.trim();
+          if (!allowedDepartmentsEvent.includes(linkText) && linkText !== 'Everyone') {
+            link.style.display = 'none';
+          }
+        }
+
+        // Filter school submenu for events
+        const schoolLinksEvent = schoolSubmenuEvent.getElementsByTagName('a');
+
+        for (let link of schoolLinksEvent) {
+          link.style.display = 'none';
+          const filterValue = link.textContent.trim();
+          if (filterValue === userSchool || filterValue === 'Everyone') {
+            link.style.display = 'block';
+          }
+        }
+      }
+
+      // Clear Announcement Fields
+      function clearAnnouncementFields() {
+        document.getElementById('announcement-description-input').value = '';
+        document.getElementById('announcement-image-input').value = '';
+      }
+
+      // Clear Event Fields
+      function clearEventFields() {
+        document.getElementById('event-title-input').value = '';
+        document.getElementById('event-description-input').value = '';
+        document.getElementById('event-link-input').value = '';
+        document.getElementById('event-image-input').value = '';
+      }
+
+      // Get Selected Filter Value for Announcements
+      function getSelectedFilterValue() {
+        const filterButton = document.querySelector('#announcement-popup-card .filter-btn');
+        return filterButton ? filterButton.textContent.trim() : 'Everyone';
+      }
+
+      // Get Selected Filter Value for Events
+      function getSelectedFilterValueEvent() {
+        const filterButton = document.querySelector('#event-popup-card .filter-btn');
+        return filterButton ? filterButton.textContent.trim() : 'Everyone';
+      }
+
+      // Create Image Slider HTML
+      function createImageSlider(imageUrls) {
+        if (imageUrls.length === 1) {
+          return `<img src="${imageUrls[0]}" alt="Announcement Image" class="clickable-image" style="width: 91%; margin-top: 20px;">`;
+        }
+
+        let sliderHtml = '<div class="swiper-container"><div class="swiper-wrapper">';
+        imageUrls.forEach(url => {
+          sliderHtml += `<div class="swiper-slide"><img src="${url}" alt="Announcement Image" class="clickable-image"></div>`;
+        });
+        sliderHtml += '</div><div class="swiper-pagination"></div><div class="swiper-button-next"></div><div class="swiper-button-prev"></div></div>';
+        return sliderHtml;
+      }
+
+      // Create Post Element
+      function createPostElement(post) {
+        const postElement = document.createElement('div');
+        postElement.className = 'post';
+        postElement.setAttribute('data-doc-id', post.id);
+        postElement.innerHTML = `
+          <div class="post-header">
+              <img src="${post.profileImage || 'images/blankprof.png'}" alt="Profile Picture" class="profile-picture">
+              <div class="profile-info">
+                  <h3 class="profile-name">${post.orgName}</h3>
+                  <p class="post-date">${post.timestamp && post.timestamp.toDate ? new Date(post.timestamp.toDate()).toLocaleDateString() : 'Unknown Date'}</p>
+              </div>
+              <button class="delete-btn"><i class="fas fa-trash-alt"></i></button>
+          </div>
+          <div class="post-content">
+              <p>${post.description}</p>
+              ${post.imageUrls ? createImageSlider(post.imageUrls) : ''}
+          </div>
+        `;
+
+        // Add event listener for delete button
+        postElement.querySelector('.delete-btn').addEventListener('click', () => {
+          showDeleteConfirmationPopup(post.id, postElement);
+        });
+
+        // Attach click event listeners to images
+        postElement.querySelectorAll('.post-content img').forEach(img => {
+          img.addEventListener('click', function() {
+            imageModal.style.display = 'block';
+            modalImage.src = this.src;
+          });
+        });
+
+        return postElement;
+      }
+
+      // Fetch and Display Announcements
+      async function fetchAndDisplayAnnouncements() {
+        const user = firebase.auth().currentUser;
+        if (!user) {
+          showSnackbar('User not authenticated.');
+          return;
+        }
+        const userId = user.uid;
+        try {
+          const announcementsRef = db.collection('announcements').where('userId', '==', userId).orderBy('timestamp', 'desc');
+          const snapshot = await announcementsRef.get();
+          const container = document.getElementById('second-rectangle-container');
+          container.innerHTML = ''; // Clear existing content
+          const posts = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id }));
+
+          posts.forEach(post => {
+            const postElement = createPostElement(post);
+            container.appendChild(postElement);
+          });
+
+          // Initialize Swiper for new sliders
+          if (posts.length > 0) {
+            new Swiper('.swiper-container', {
+              direction: 'horizontal',
+              loop: false,
+              pagination: {
+                el: '.swiper-pagination',
+                clickable: true,
+              },
+              navigation: {
+                nextEl: '.swiper-button-next',
+                prevEl: '.swiper-button-prev',
+              },
+              scrollbar: {
+                el: '.swiper-scrollbar',
+              },
+              observer: true,
+              observeParents: true,
+            });
+          }
+
+        } catch (error) {
+          console.error("Error fetching announcements: ", error);
+          showSnackbar('Failed to fetch announcements.');
+        }
+      }
+
+      // Show Delete Confirmation Popup
+      function showDeleteConfirmationPopup(docId, postElement) {
+        const confirmationModal = document.getElementById('confirmationModal');
+        confirmationModal.style.display = 'block';
+
+        const confirmDeleteBtn = document.getElementById('confirmDelete');
+        const cancelDeleteBtn = document.getElementById('cancelDelete');
+        const closeConfirmationModal = document.getElementById('closeConfirmationModal');
+
+        // Remove existing event listeners to prevent multiple triggers
+        const newConfirmDeleteBtn = confirmDeleteBtn.cloneNode(true);
+        const newCancelDeleteBtn = cancelDeleteBtn.cloneNode(true);
+        confirmDeleteBtn.parentNode.replaceChild(newConfirmDeleteBtn, confirmDeleteBtn);
+        cancelDeleteBtn.parentNode.replaceChild(newCancelDeleteBtn, cancelDeleteBtn);
+
+        // Add new event listeners
+        newConfirmDeleteBtn.addEventListener('click', async () => {
+          await deleteAnnouncement(docId, postElement);
+          confirmationModal.style.display = 'none';
+        });
+
+        newCancelDeleteBtn.addEventListener('click', () => {
+          confirmationModal.style.display = 'none';
+        });
+
+        // Add event listener for close button
+        closeConfirmationModal.addEventListener('click', () => {
+          confirmationModal.style.display = 'none';
+        });
+      }
+
+      // Delete Announcement
+      async function deleteAnnouncement(docId, postElement) {
+        try {
+          await db.collection('announcements').doc(docId).delete();
+          postElement.remove();
+          showSnackbar('Announcement deleted successfully.');
+        } catch (error) {
+          console.error("Error deleting announcement: ", error);
+          showSnackbar('Failed to delete announcement.');
+        }
+      }
+
+      // Event Listener for Announcement Post Button
+      const announcementPostButton = document.getElementById('announcement-post-button');
+      if (announcementPostButton) {
+        announcementPostButton.addEventListener('click', async function () {
+          const description = document.getElementById('announcement-description-input').value.trim();
+          if (!description) {
+            showSnackbar('Please fill in the required fields.');
+            return;
+          }
+
+          showLoader('announcement-post-button');
+          announcementPostButton.style.display = 'none';
+
+          const imageInput = document.getElementById('announcement-image-input');
+          const imageFiles = imageInput.files;
+          const selectedFilter = getSelectedFilterValue();
+
+          const user = firebase.auth().currentUser;
+          if (!user) {
+            showSnackbar('User not authenticated.');
+            hideLoader();
+            announcementPostButton.style.display = 'block';
+            return;
+          }
+          const userId = user.uid;
+
+          try {
+            const userDoc = await db.collection('admins').doc(userId).get();
+            if (!userDoc.exists) {
+              throw new Error('User document does not exist');
+            }
+            const userData = userDoc.data();
+            const { orgName, school, profileImage } = userData;
+
+            const announcementsRef = db.collection('announcements');
+            const announcementData = {
+              description: description,
+              filter: selectedFilter,
+              timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+              userId: userId,
+              orgName: orgName || 'Unknown Organization',
+              school: school || 'Unknown School',
+              profileImage: profileImage || null
+            };
+
+            const docRef = await announcementsRef.add(announcementData);
+
+            if (imageFiles.length > 0) {
+              const imageUrls = [];
+              const storageRef = firebase.storage().ref();
+
+              for (const imageFile of imageFiles) {
+                const compressedFile = await imageCompression(imageFile, {
+                  maxSizeMB: 1,
+                  maxWidthOrHeight: 1920,
+                  useWebWorker: true
+                });
+
+                const imageRef = storageRef.child(`announcements/${docRef.id}/${compressedFile.name}`);
+                await imageRef.put(compressedFile);
+                const imageUrl = await imageRef.getDownloadURL();
+                imageUrls.push(imageUrl);
+              }
+
+              await db.collection('announcements').doc(docRef.id).update({ imageUrls: imageUrls });
+            }
+
+            showSnackbar('Announcement posted successfully!');
+            clearAnnouncementFields();
+            fetchAndDisplayAnnouncements();
+          } catch (e) {
+            console.error("Error adding document: ", e);
+            showSnackbar('Failed to post announcement.');
+          } finally {
+            hideLoader();
+            announcementPostButton.style.display = 'block';
+          }
+        });
+      }
+
+      // Event Listener for Event Post Button
+      const eventPostButton = document.getElementById('event-post-button');
+      if (eventPostButton) {
+        eventPostButton.addEventListener('click', async function () {
+          const title = document.getElementById('event-title-input').value.trim();
+          const description = document.getElementById('event-description-input').value.trim();
+          const link = document.getElementById('event-link-input').value.trim();
+
+          if (!title || !description) {
+            showSnackbar('Please fill in the required fields.');
+            return;
+          }
+
+          showLoader('event-post-button');
+          eventPostButton.style.display = 'none';
+
+          const imageInput = document.getElementById('event-image-input');
+          const imageFiles = imageInput.files;
+          const selectedFilter = getSelectedFilterValueEvent();
+
+          const user = firebase.auth().currentUser;
+          if (!user) {
+            showSnackbar('User not authenticated.');
+            hideLoader();
+            eventPostButton.style.display = 'block';
+            return;
+          }
+          const userId = user.uid;
+
+          try {
+            const userDoc = await db.collection('admins').doc(userId).get();
+            if (!userDoc.exists) {
+              throw new Error('User document does not exist');
+            }
+            const userData = userDoc.data();
+            const { orgName, school, profileImage } = userData;
+
+            const eventsRef = db.collection('events');
+            const eventData = {
+              title: title,
+              description: description,
+              filter: selectedFilter,
+              timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+              userId: userId,
+              orgName: orgName || 'Unknown Organization',
+              school: school || 'Unknown School',
+              profileImage: profileImage || null
+            };
+
+            if (link) {
+              eventData.link = link;
+            }
+
+            const docRef = await eventsRef.add(eventData);
+
+            if (imageFiles.length > 0) {
+              const imageUrls = [];
+              const storageRef = firebase.storage().ref();
+
+              for (const imageFile of imageFiles) {
+                const compressedFile = await imageCompression(imageFile, {
+                  maxSizeMB: 1,
+                  maxWidthOrHeight: 1920,
+                  useWebWorker: true
+                });
+
+                const imageRef = storageRef.child(`events/${docRef.id}/${compressedFile.name}`);
+                await imageRef.put(compressedFile);
+                const imageUrl = await imageRef.getDownloadURL();
+                imageUrls.push(imageUrl);
+              }
+
+              await db.collection('events').doc(docRef.id).update({ imageUrls: imageUrls });
+            }
+
+            showSnackbar('Event posted successfully!');
+            clearEventFields();
+            // Optionally, fetch and display events similarly to announcements
+          } catch (e) {
+            console.error("Error adding document: ", e);
+            showSnackbar('Failed to post event.');
+          } finally {
+            hideLoader();
+            eventPostButton.style.display = 'block';
+          }
+        });
+      }
+
+      // Authentication State Handling
+auth.onAuthStateChanged(function(user) {
+  if (user) {
+    // User is signed in
+    const uid = user.uid;
+    db.collection('admins').doc(uid).get().then(function(doc) {
+      if (doc.exists) {
+        const profileImageUrl = doc.data().profileImage;
+
+        // If no profile image URL is found, use the default image
+        const profileIcon = document.querySelector('.profile-icon');
+        if (profileImageUrl) {
+          profileIcon.style.backgroundImage = 'url(' + profileImageUrl + ')';
+        } else {
+          // Set default image if profile image is not available
+          profileIcon.style.backgroundImage = 'url(images/blankprof.png)';
+        }
+      } else {
+        console.log('No such document');
+      }
+    }).catch(function(error) {
+      console.log('Error getting document:', error);
+    });
+
+    // Fetch and display announcements
+    fetchAndDisplayAnnouncements();
+  }
+});
+
+
+      // Search Functionality
+      const searchBar = document.getElementById('search-bar');
+      const postsContainer = document.getElementById('second-rectangle-container');
+
+      let originalPosts = []; // Store the original unfiltered posts
+
+      searchBar.addEventListener('input', async function() {
+        const searchTerm = this.value.toLowerCase();
+        console.log('Search Term:', searchTerm); // Debugging line
+
+        const user = firebase.auth().currentUser;
+        if (!user) {
+          alert('User not authenticated.');
+          return;
+        }
+        const userId = user.uid;
+
+        try {
+          const postsRef = db.collection('announcements').where('userId', '==', userId);
+          const snapshot = await postsRef.get();
+
+          originalPosts = snapshot.docs.map(doc => ({
+            ...doc.data(),
+            id: doc.id
+          }));
+          console.log('Original Posts:', originalPosts); // Debugging line
+
+          const postsToRender = searchTerm
+            ? originalPosts.filter(post => post.description && post.description.toLowerCase().includes(searchTerm))
+            : originalPosts;
+
+          renderPosts(postsToRender);
+        } catch (error) {
+          console.error("Error during search: ", error);
+          showSnackbar('Search failed.');
+        }
+      });
+
+      // Render Posts
+      function renderPosts(posts) {
+        // Sort the posts by timestamp in descending order
+        posts.sort((a, b) => {
+          const timeA = a.timestamp && a.timestamp.toDate ? a.timestamp.toDate().getTime() : 0;
+          const timeB = b.timestamp && b.timestamp.toDate ? b.timestamp.toDate().getTime() : 0;
+          return timeB - timeA;
+        });
+
+        postsContainer.innerHTML = '';
+
+        posts.forEach(post => {
+          const postElement = createPostElement(post);
+          postsContainer.appendChild(postElement);
+        });
+
+        // Initialize Swiper for new sliders
+        if (posts.length > 0) {
+          new Swiper('.swiper-container', {
+            direction: 'horizontal',
+            loop: false,
+            pagination: {
+              el: '.swiper-pagination',
+              clickable: true,
+            },
+            navigation: {
+              nextEl: '.swiper-button-next',
+              prevEl: '.swiper-button-prev',
+            },
+            scrollbar: {
+              el: '.swiper-scrollbar',
+            },
+            observer: true,
+            observeParents: true,
+          });
+        }
+      }
+
+      // Button Event Listeners for Opening Popups
+      const announcementButton = document.getElementById('announcement-button');
+      const eventButton = document.getElementById('event-button');
+      const announcementPopupCard = document.getElementById('announcement-popup-card');
+      const eventPopupCard = document.getElementById('event-popup-card');
+      const closeButtons = document.querySelectorAll('.close-button');
+
+      if (announcementButton) {
+        announcementButton.addEventListener('click', () => {
+          if (announcementPopupCard) announcementPopupCard.style.display = 'block';
+        });
+      }
+
+      if (eventButton) {
+        eventButton.addEventListener('click', () => {
+          if (eventPopupCard) eventPopupCard.style.display = 'block';
+        });
+      }
+
+      closeButtons.forEach(button => {
+        button.addEventListener('click', () => {
+          if (announcementPopupCard) announcementPopupCard.style.display = 'none';
+          if (eventPopupCard) eventPopupCard.style.display = 'none';
+        });
+      });
+
+      // Auto-expand Textareas
+      const autoExpand = (field) => {
+        field.style.height = 'inherit';
+        const computed = window.getComputedStyle(field);
+        const height = parseInt(computed.getPropertyValue('border-top-width'), 10)
+                     + parseInt(computed.getPropertyValue('padding-top'), 10)
+                     + field.scrollHeight
+                     + parseInt(computed.getPropertyValue('padding-bottom'), 10)
+                     + parseInt(computed.getPropertyValue('border-bottom-width'), 10);
+        field.style.height = height + 'px';
+      };
+
+      document.addEventListener('input', (event) => {
+        if (event.target.tagName.toLowerCase() !== 'textarea') return;
+        autoExpand(event.target);
+      });
+
+      // Initial Auto-expand for pre-filled textareas
+      document.querySelectorAll('textarea.auto-expand').forEach((textarea) => {
+        autoExpand(textarea);
+      });
+
+    }); // End of DOMContentLoaded
+
+    // Fetch and display announcements on authentication state change
+    firebase.auth().onAuthStateChanged(user => {
+      if (user) {
+        // Already handled in DOMContentLoaded
+      }
+    });
+
+    // Additional functions outside DOMContentLoaded if needed
+
+    document.addEventListener('DOMContentLoaded', function () {
+  const profileName = document.querySelector('.profile-name');
+  
+  if (profileName && profileName.textContent.trim().length <= 18) {
+    profileName.classList.add('horizontal-align');
+  }
+});
+
+  </script>
+</body>
+</html>

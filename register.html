@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Register Page</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+  <style>
+    body, html {
+      height: 100%;
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+    }
+    .container {
+      position: relative;
+      height: 100%;
+    }
+    .glassmorphism {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: url('images/login_bg.png');
+      background-size: cover;
+      background-repeat: no-repeat;
+      z-index: -1;
+    }
+    .register-container {
+      background-color: rgba(12, 2, 2, 0.4);
+      width: 400px;
+      padding: 20px;
+      border-radius: 25px;
+      backdrop-filter: blur(10px);
+      box-shadow: 5px 5px 20px rgb(0, 0, 0);
+      text-align: center;
+      position: absolute;
+      top: 50%;
+      left: 25%;
+      transform: translate(-50%, -50%);
+    }
+    .register-container h3 {
+      font-size: 40px;
+      color: #FFF;
+      font-weight: bold;
+      margin-top: 30px;
+      margin-bottom: 10px;
+    }
+    .register-container h4 {
+      font-size: 14px;
+      color: #fff;
+      margin-top: 10px;
+      font-family: 'Inter', sans-serif;
+      font-weight: lighter;
+    }
+    .register-form {
+      display: flex;
+      flex-direction: column;
+      margin-top: 20px;
+    }
+    .register-form input, .register-form select {
+      margin-bottom: 10px;
+      padding: 12px;
+      border: none;
+      border-radius: 5px;
+      font-size: 16px;
+      outline: none;
+      transition: box-shadow 0.3s;
+      font-family: 'Inter', sans-serif;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .register-form input:hover, .register-form select:hover {
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.4);
+    }
+    .password-toggle {
+      position: relative;
+    }
+    .password-toggle input {
+      padding-right: 40px;
+    }
+    .password-toggle i {
+      position: absolute;
+      right: 10px;
+      top: 45%;
+      transform: translateY(-50%);
+      cursor: pointer;
+    }
+    .register-form button {
+      padding: 10px 20px;
+      background-color: #002366;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      font-size: 28px;
+      cursor: pointer;
+      margin-top: 10px;
+      width: 100%;
+      transition: transform 0.3s;
+      font-family: 'Inter', sans-serif;
+    }
+    .register-form button:hover {
+      transform: scale(1.05);
+    }
+    .login-link {
+      font-style: italic;
+      color: #fff;
+      text-align: center;
+      margin-top: 30px;
+      font-family: 'Roboto', sans-serif;
+      margin-bottom: 20px;
+    }
+    .login-link a {
+      font-style: italic;
+      color: #FFD700;
+      font-family: 'Roboto', sans-serif;
+      cursor: pointer;
+    }
+    .progress-container {
+      display: none;
+      justify-content: center;
+      align-items: center;
+      margin-top: 20px;
+    }
+    .loader {
+      width: 48px;
+      height: 48px;
+      border: 5px solid #FFD700;
+      border-radius: 50%;
+      display: inline-block;
+      box-sizing: border-box;
+      position: relative;
+      animation: pulse 1s linear infinite;
+    }
+    .loader:after {
+      content: '';
+      position: absolute;
+      width: 48px;
+      height: 48px;
+      border: 5px solid #FFF;
+      border-radius: 50%;
+      display: inline-block;
+      box-sizing: border-box;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      animation: scaleUp 1s linear infinite;
+    }
+    @keyframes scaleUp {
+      0% { transform: translate(-50%, -50%) scale(0) }
+      60%, 100% { transform: translate(-50%, -50%) scale(1) }
+    }
+    @keyframes pulse {
+      0%, 60%, 100% { transform: scale(1) }
+      80% { transform: scale(1.2) }
+    }
+    .error {
+      color: red;
+      font-size: 14px;
+      margin-top: 3px;
+      margin-bottom: 7px;
+    }
+  </style>
+  <script src="https://www.gstatic.com/firebasejs/8.6.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.6.1/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.6.1/firebase-firestore.js"></script>
+</head>
+<body>
+<div class="container">
+  <div class="glassmorphism"></div>
+  <div class="register-container">
+    <h3>Create Account</h3>
+    <h4>Create your account to access <strong>PAWS UP</strong>.</h4>
+    <form class="register-form" id="registerForm">
+      <div>
+        <input type="text" placeholder="Organization's Name" id="orgName" required>
+        <div class="error" id="orgNameError"></div>
+      </div>
+      <div>
+        <select id="school" required>
+          <option value="" disabled selected>Select your school</option>
+          <option value="SECA">SECA</option>
+          <option value="SASE">SASE</option>
+          <option value="SBMA">SBMA</option>
+          <option value="SHS">SHS</option>
+        </select>
+        <div class="error" id="schoolError"></div>
+      </div>
+      <div>
+        <input type="email" placeholder="School Email Address" id="email" required>
+        <div class="error" id="emailError"></div>
+      </div>
+      <div class="password-toggle">
+        <div style="position: relative;">
+          <input type="password" placeholder="Password" id="password" required>
+          <i class="far fa-eye-slash" id="togglePassword"></i>
+        </div>
+        <div class="error" id="passwordError"></div>
+      </div>
+      <div class="password-toggle">
+        <div style="position: relative;">
+          <input type="password" placeholder="Confirm Password" id="confirmPassword" required>
+          <i class="far fa-eye-slash" id="toggleConfirmPassword"></i>
+        </div>
+        <div class="error" id="confirmPasswordError"></div>
+      </div>
+      <button type="submit" id="register-button">Register</button>
+      <div class="progress-container" id="progress-container">
+        <span class="loader"></span>
+      </div>
+      <div class="login-link">Already have an account? <a href="index.html">Log in here</a></div>
+    </form>
+  </div>
+</div>
+
+<script>
+  var firebaseConfig = {
+    apiKey: "AIzaSyAj_kplUzi9kAHOOszUgWnYtd0YHLw-6WA",
+    authDomain: "fir-cli-3e270.firebaseapp.com",
+    projectId: "fir-cli-3e270",
+    storageBucket: "fir-cli-3e270.appspot.com",
+    messagingSenderId: "371609333904",
+    appId: "1:371609333904:web:02734adc1c9e2155a92815"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.firestore();
+  const auth = firebase.auth();
+  const togglePassword = document.querySelector('#togglePassword');
+  const password = document.querySelector('#password');
+  togglePassword.addEventListener('click', function (e) {
+    const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
+    password.setAttribute('type', type);
+    this.classList.toggle('fa-eye-slash');
+    this.classList.toggle('fa-eye');
+  });
+
+  const toggleConfirmPassword = document.querySelector('#toggleConfirmPassword');
+  const confirmPassword = document.querySelector('#confirmPassword');
+  toggleConfirmPassword.addEventListener('click', function (e) {
+    const type = confirmPassword.getAttribute('type') === 'password' ? 'text' : 'password';
+    confirmPassword.setAttribute('type', type);
+    this.classList.toggle('fa-eye-slash');
+    this.classList.toggle('fa-eye');
+  });
+
+  const registerForm = document.getElementById('registerForm');
+  const orgNameInput = document.getElementById('orgName');
+  const schoolInput = document.getElementById('school');
+  const emailInput = document.getElementById('email');
+  const passwordInput = document.getElementById('password');
+  const confirmPasswordInput = document.getElementById('confirmPassword');
+
+  const orgNameError = document.getElementById('orgNameError');
+  const schoolError = document.getElementById('schoolError');
+  const emailError = document.getElementById('emailError');
+  const passwordError = document.getElementById('passwordError');
+  const confirmPasswordError = document.getElementById('confirmPasswordError');
+
+  registerForm.addEventListener('submit', function(event) {
+    event.preventDefault(); // Prevent form submission
+
+    // Reset error messages
+    orgNameError.textContent = '';
+    schoolError.textContent = '';
+    emailError.textContent = '';
+    passwordError.textContent = '';
+    confirmPasswordError.textContent = '';
+
+    let isValid = true;
+
+    // Validate organization name
+    if (orgNameInput.value.trim() === '') {
+      orgNameError.textContent = 'Please enter your organization\'s name.';
+      isValid = false;
+    } else if (!/^[a-zA-Z0-9 ]*$/.test(orgNameInput.value.trim())) {
+      orgNameError.textContent = 'Organization\'s name can only contain letters, numbers, and spaces.';
+      isValid = false;
+    }
+
+    // Validate school
+    if (schoolInput.value === '') {
+      schoolError.textContent = 'Please select your school.';
+      isValid = false;
+    }
+
+    // Validate email
+    if (emailInput.value.trim() === '') {
+      emailError.textContent = 'Please enter your email address.';
+      isValid = false;
+    } else if (!isValidEmail(emailInput.value.trim())) {
+      emailError.textContent = 'Should end at @gmail.com';
+      isValid = false;
+    } else {
+      firebase.auth().fetchSignInMethodsForEmail(emailInput.value.trim())
+        .then((signInMethods) => {
+          // If the array is not empty, then the email is already registered
+          if (signInMethods.length > 0) {
+            emailError.textContent = 'This email is already registered.';
+            isValid = false;
+          }
+        })
+        .catch((error) => {
+          console.error("Error checking email: ", error);
+          // Handle any other potential errors
+          isValid = false;
+        });
+    }
+
+    // Validate password
+    if (passwordInput.value.trim() === '') {
+      passwordError.textContent = 'Please enter a password.';
+      isValid = false;
+    } else if (passwordInput.value.trim().length < 8) {
+      passwordError.textContent = 'Password must be at least 8 characters long.';
+      isValid = false;
+    }
+
+    // Validate confirm password
+    if (confirmPasswordInput.value.trim() === '') {
+      confirmPasswordError.textContent = 'Please confirm your password.';
+      isValid = false;
+    } else if (confirmPasswordInput.value.trim() !== passwordInput.value.trim()) {
+      confirmPasswordError.textContent = 'Passwords do not match.';
+      isValid = false;
+    }
+
+    if (isValid) {
+      // Show the progress container
+      document.getElementById("progress-container").style.display = "flex";
+
+      // Proceed with form submission or further processing
+      firebase.auth().createUserWithEmailAndPassword(emailInput.value.trim(), passwordInput.value.trim())
+        .then((userCredential) => {
+          // Get the user ID
+          var userId = userCredential.user.uid;
+
+          // Create a document in Firestore with the user ID
+          return firebase.firestore().collection("admins").doc(userId).set({
+            orgName: orgNameInput.value.trim(),
+            school: schoolInput.value,
+            email: emailInput.value.trim(),
+            status: 'x',
+            timestamp: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        })
+        .then(() => {
+          // Hide the progress container
+          document.getElementById("progress-container").style.display = "none";
+          
+          // Redirect to the verify page
+          window.location.href = "verify.html";
+        })
+        .catch((error) => {
+          console.error("Error creating user: ", error);
+          
+          // Hide the progress container in case of an error
+          document.getElementById("progress-container").style.display = "none";
+
+          // Display an error message to the user
+          alert("An error occurred while creating the user. Please try again.");
+        });
+    }
+  });
+
+  function isValidEmail(email) {
+    // Simple email validation regex
+    const emailRegex = /^[^\s@]+@gmail\.com$/;
+    return emailRegex.test(email);
+  }
+</script>
+</body>
+</html>

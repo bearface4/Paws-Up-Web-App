@@ -1,0 +1,240 @@
+/* Body and background */
+body {
+    font-family: 'Inter', sans-serif;
+    margin: 0;
+    padding: 0;
+    position: relative;
+    background-color: #E9EFFA;
+}
+
+body::after {
+    content: "";
+    background-image: url('images/SA_BG.png');
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    background-position: center;
+    opacity: 0.3;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: -1; /* Ensure it's behind everything */
+}
+
+/* Fixed side container */
+.left-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 200px;
+    background-color: #002363;
+    z-index: 1; /* Below the top container */
+}
+
+/* Fixed top container */
+.top-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    background-color: #002363;
+    box-shadow: #ccc;
+    padding: 12px 40px;
+    width: 100%;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: 'Inter', sans-serif;
+    z-index: 1000; /* Ensure it's above the side container */
+}
+
+/* Content within top container */
+.left-content {
+    display: flex;
+    align-items: center;
+}
+
+.left-content .logo {
+    width: 50px; 
+    height: 50px; 
+    margin-right: 10px; 
+}
+
+.left-content h6 {
+    font-size: 18px;
+    color: #fff;
+    margin: 0;
+    font-weight: normal;
+}
+
+.top-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-grow: 1;
+    text-align: center;
+}
+
+.top-content h1,
+.top-content h2,
+.top-content h3,
+.top-content h4 {
+    font-size: 18px;
+    margin-left: 50px;
+    color: #fff;
+    letter-spacing: 0.5px;
+    font-weight: normal;
+}
+
+.top-content h1 a,
+.top-content h2 a,
+.top-content h3 a,
+.top-content h4 a {
+    text-decoration: none;
+    color: inherit;
+}
+
+.top-content h1:hover,
+.top-content h2:hover,
+.top-content h3:hover,
+.top-content h4:hover {
+    color: #FFD700;
+    text-shadow: 2px 2px 4px rgba(0, 0, 255, 0.5);
+}
+
+.right-content {
+    display: flex;
+    align-items: center;
+}
+
+.right-content .profile-icon {
+    width: 32px; 
+    height: 32px;
+    border-radius: 50%;
+    background-color: #fff;
+    border: 2px solid #002366;
+    background-image: url('images/circle-profile-icon.png'); 
+    background-size: cover;
+    cursor: pointer; 
+    position: relative; 
+    margin-left: 10px; 
+    margin-right: 150px;
+}
+
+.right-content .top-image {
+    width: 50px; 
+    height: 50px; 
+    margin-left: 10px;
+    margin-right: 80px;
+}
+
+
+
+.dropdown-menu a {
+    display: block;
+    padding: 15px 20px;
+    color: #002366;
+    text-decoration: none;
+}
+
+.dropdown-menu a:hover {
+    background-color: #FFD700;
+}
+
+/* Dropdown menu */
+.dropdown-menu {
+    display: none;
+    position: absolute;
+    top: 100%; /* Position directly below the profile icon */
+    right: 150px;
+    background-color: #fff;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+    border-radius: 5px;
+    overflow: hidden;
+    z-index: 1010; /* Higher than other elements but less than the friend requests popup */
+    width: 245px;
+}
+
+/* Friend requests popup */
+.friend-requests-popup {
+    position: absolute;
+    top: 8%; /* Adjust based on your layout */
+    right: 0;
+    background-color: white;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    padding: 10px;
+    display: none;
+    width: 300px; 
+    z-index: 1000; /* Ensure it's below dropdown but above other content */
+}
+
+
+.friend-requests-popup ul {
+    list-style-type: none;
+    padding: 0;
+    margin: 0;
+}
+
+.friend-requests-popup ul li {
+    display: flex;
+    align-items: center;
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+}
+
+.friend-requests-popup ul li:last-child {
+    border-bottom: none;
+}
+
+.friend-requests-popup img {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    margin-right: 10px;
+}
+
+.friend-requests-popup .friend-info {
+    flex-grow: 1;
+}
+
+.friend-requests-popup .friend-info h3 {
+    margin: 0;
+    font-size: 16px;
+    color: #002366;
+}
+
+.friend-requests-popup .friend-info p {
+    margin: 5px 0 0;
+    font-size: 12px;
+    color: #666;
+}
+
+.friend-requests-popup .friend-actions {
+    display: flex;
+    flex-direction: column;
+    margin-left: auto;
+}
+
+.friend-requests-popup .friend-actions button {
+    margin-bottom: 5px;
+    padding: 5px 10px;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+}
+
+.friend-requests-popup .friend-actions button.accept {
+    background-color: #4CAF50;
+    color: white;
+}
+
+.friend-requests-popup .friend-actions button.deny {
+    background-color: #f44336;
+    color: white;
+}

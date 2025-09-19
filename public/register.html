@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Register Page</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+  <link rel="stylesheet" href="register.css">
+  
+  <script src="https://www.gstatic.com/firebasejs/8.6.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.6.1/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.6.1/firebase-firestore.js"></script>
+</head>
+<body>
+<div class="container">
+  <div class="glassmorphism"></div>
+  <div class="register-container">
+    <h3>Create Account</h3>
+    <h4>Create your account to access <strong>PAWS UP</strong>.</h4>
+    <form class="register-form" id="registerForm">
+      <div>
+        <input type="text" placeholder="Organization's Name" id="orgName" required>
+        <div class="error" id="orgNameError"></div>
+      </div>
+      <div>
+        <select id="school" required>
+          <option value="" disabled selected>Select your school</option>
+          <option value="SECA">SECA</option>
+          <option value="SASE">SASE</option>
+          <option value="SBMA">SBMA</option>
+          <option value="SHS">SHS</option>
+          <option value="NonRSO">Non-RSO</option>
+        </select>
+        <div class="error" id="schoolError"></div>
+      </div>
+      <div>
+        <input type="email" placeholder="School Email Address" id="email" required>
+        <div class="error" id="emailError"></div>
+      </div>
+      <div class="password-toggle">
+        <div style="position: relative;">
+          <input type="password" placeholder="Password" id="password" required>
+          <i class="far fa-eye-slash" id="togglePassword"></i>
+        </div>
+        <div class="error" id="passwordError"></div>
+      </div>
+      <div class="password-toggle">
+        <div style="position: relative;">
+          <input type="password" placeholder="Confirm Password" id="confirmPassword" required>
+          <i class="far fa-eye-slash" id="toggleConfirmPassword"></i>
+        </div>
+        <div class="error" id="confirmPasswordError"></div>
+      </div>
+      <button type="submit" id="register-button">Register</button>
+      <div class="progress-container" id="progress-container">
+        <span class="loader"></span>
+      </div>
+      <div class="login-link">Already have an account? <a href="index.html">Log in here</a></div>
+    </form>
+  </div>
+</div>
+
+<script>
+  var firebaseConfig = {
+    apiKey: "AIzaSyAj_kplUzi9kAHOOszUgWnYtd0YHLw-6WA",
+    authDomain: "fir-cli-3e270.firebaseapp.com",
+    projectId: "fir-cli-3e270",
+    storageBucket: "fir-cli-3e270.appspot.com",
+    messagingSenderId: "371609333904",
+    appId: "1:371609333904:web:02734adc1c9e2155a92815"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.firestore();
+  const auth = firebase.auth();
+  const togglePassword = document.querySelector('#togglePassword');
+  const password = document.querySelector('#password');
+  togglePassword.addEventListener('click', function (e) {
+    const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
+    password.setAttribute('type', type);
+    this.classList.toggle('fa-eye-slash');
+    this.classList.toggle('fa-eye');
+  });
+
+  const toggleConfirmPassword = document.querySelector('#toggleConfirmPassword');
+  const confirmPassword = document.querySelector('#confirmPassword');
+  toggleConfirmPassword.addEventListener('click', function (e) {
+    const type = confirmPassword.getAttribute('type') === 'password' ? 'text' : 'password';
+    confirmPassword.setAttribute('type', type);
+    this.classList.toggle('fa-eye-slash');
+    this.classList.toggle('fa-eye');
+  });
+
+  const registerForm = document.getElementById('registerForm');
+  const orgNameInput = document.getElementById('orgName');
+  const schoolInput = document.getElementById('school');
+  const emailInput = document.getElementById('email');
+  const passwordInput = document.getElementById('password');
+  const confirmPasswordInput = document.getElementById('confirmPassword');
+
+  const orgNameError = document.getElementById('orgNameError');
+  const schoolError = document.getElementById('schoolError');
+  const emailError = document.getElementById('emailError');
+  const passwordError = document.getElementById('passwordError');
+  const confirmPasswordError = document.getElementById('confirmPasswordError');
+
+  registerForm.addEventListener('submit', function(event) {
+    event.preventDefault(); // Prevent form submission
+
+    // Reset error messages
+    orgNameError.textContent = '';
+    schoolError.textContent = '';
+    emailError.textContent = '';
+    passwordError.textContent = '';
+    confirmPasswordError.textContent = '';
+
+    let isValid = true;
+
+    // Validate organization name
+    if (orgNameInput.value.trim() === '') {
+      orgNameError.textContent = 'Please enter your organization\'s name.';
+      isValid = false;
+    } else if (!/^[a-zA-Z0-9 ]*$/.test(orgNameInput.value.trim())) {
+      orgNameError.textContent = 'Organization\'s name can only contain letters, numbers, and spaces.';
+      isValid = false;
+    }
+
+    // Validate school
+    if (schoolInput.value === '') {
+      schoolError.textContent = 'Please select your school.';
+      isValid = false;
+    }
+
+    // Validate email format and existence
+    if (emailInput.value.trim() === '') {
+      emailError.textContent = 'Please enter your email address.';
+      isValid = false;
+    } else if (!isValidEmail(emailInput.value.trim())) {
+      emailError.textContent = 'Email must end with @nu-dasma.edu.ph';
+      isValid = false;
+    } else {
+      // Check if the email already exists in Firebase
+      firebase.auth().fetchSignInMethodsForEmail(emailInput.value.trim())
+        .then((signInMethods) => {
+          // If the array is not empty, the email is already registered
+          if (signInMethods.length > 0) {
+            emailError.textContent = 'This email is already registered.';
+            isValid = false;
+          }
+
+          // Proceed only if all validations pass and email is not registered
+          if (isValid) {
+            createUser();
+          }
+        })
+        .catch((error) => {
+          console.error("Error checking email: ", error);
+          emailError.textContent = 'Error checking email. Please try again.';
+          isValid = false;
+        });
+    }
+
+    // Validate password
+    if (passwordInput.value.trim() === '') {
+      passwordError.textContent = 'Please enter a password.';
+      isValid = false;
+    } else if (passwordInput.value.trim().length < 8) {
+      passwordError.textContent = 'Password must be at least 8 characters long.';
+      isValid = false;
+    }
+
+    // Validate confirm password
+    if (confirmPasswordInput.value.trim() === '') {
+      confirmPasswordError.textContent = 'Please confirm your password.';
+      isValid = false;
+    } else if (confirmPasswordInput.value.trim() !== passwordInput.value.trim()) {
+      confirmPasswordError.textContent = 'Passwords do not match.';
+      isValid = false;
+    }
+
+    // Final step: Only proceed if all validations are successful and email doesn't exist
+    if (isValid) {
+      createUser();
+    }
+  });
+
+  // Function to create a new user if validation passes
+  function createUser() {
+    // Show the progress container
+    document.getElementById("progress-container").style.display = "flex";
+
+    // Create a new user with email and password in Firebase
+    firebase.auth().createUserWithEmailAndPassword(emailInput.value.trim(), passwordInput.value.trim())
+      .then((userCredential) => {
+        // Get the user ID
+        var userId = userCredential.user.uid;
+
+        // Create a document in Firestore with the user ID
+        return firebase.firestore().collection("admins").doc(userId).set({
+          orgName: orgNameInput.value.trim(),
+          school: schoolInput.value,
+          email: emailInput.value.trim(),
+          status: 'x',
+          timestamp: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      })
+      .then(() => {
+        // Hide the progress container
+        document.getElementById("progress-container").style.display = "none";
+        
+        // Redirect to the verify page
+        window.location.href = "verify.html";
+      })
+      .catch((error) => {
+        console.error("Error creating user: ", error);
+        
+        // Hide the progress container in case of an error
+        document.getElementById("progress-container").style.display = "none";
+
+        // Display an error message to the user
+        alert("An error occurred while creating the user. Please try again.");
+      });
+  }
+
+  // Function to validate the email format
+  function isValidEmail(email) {
+    // Regex to ensure email ends with @nu-dasma.edu.ph
+    const emailRegex = /^[^\s@]+@nu-dasma\.edu\.ph$/;
+    return emailRegex.test(email);
+  }
+</script>
+</body>
+</html>

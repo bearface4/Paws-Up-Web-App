@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <link rel="stylesheet" href="SAtop.css">
+  <style>
+    .spinner {
+      border: 6px solid #f3f3f3;
+      border-top: 6px solid #3498db;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 2s linear infinite;
+      position: absolute;
+      top: 65%;
+      left: 47%;
+      transform: translate(-50%, -50%);
+      z-index: 10000;
+      display: none;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .fa-camera {
+      position: absolute;
+      bottom: -80px;
+      right: 48%;
+      transform: translate(-50%, -50%);
+      color: black;
+      cursor: pointer;
+      z-index: 1000;
+    }
+    
+    .main-profile-pic {
+      width: 204px;
+      height: 204px;
+      border-radius: 50%;
+      background-color: #fff;
+      border: 2px solid #002366;
+      background-size: cover;
+      cursor: pointer;
+      position: absolute;
+      top: 60px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1;
+    }
+    .profile-text {
+      position: fixed;
+      margin-left: 1100px;
+      margin-top: 20px;
+      color: #002366;
+      font-family: 'Inter', sans-serif;
+    }
+    
+    .rectangle {
+      width: 1000px;
+      height: 190px;
+      background-color: #002363;
+      position: fixed;
+      top: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+    .rectangle .profile-icon {
+      margin: 0;
+      margin-top: 180px;
+      width: 200px;
+      height: 200px;
+      position: fixed;
+    }
+    .rectangle h1 {
+      margin: 0;
+      margin-top: 450px;
+      margin-left: 0;
+      font-size: 40px;
+      color: #000;
+      position: fixed;
+    }
+    .rectangle p {
+      margin: 0;
+      margin-top: 520px;
+      margin-left: 0;
+      position: fixed;
+    }
+    .rectangle .button {
+      background-color: #fff;
+      color: #002363;
+      padding: 10px 20px;
+      text-align: center;
+      text-decoration: none;
+      display: inline-block;
+      font-size: 16px;
+      margin: 0px 5px;
+      margin-top: 700px;
+      cursor: pointer;
+      border-radius: 5px;
+      outline: 1px solid #002363;
+    }
+    .rectangle .button:hover {
+      background-color: #f1f1f1;
+      color: #002363;
+    }
+    .top-image {
+      vertical-align: middle;
+      width: 30px;
+      height: 30px;
+      margin-left: 170px;
+      cursor: pointer;
+    }
+    /* Modal Styles */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 10001;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+     
+    }
+    .modal-content {
+      background-color: #fff;
+      margin: 15% auto;
+      padding: 20px;
+      border: 1px solid #888;
+      width: 80%;
+      max-width: 400px;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+      position: relative;
+    }
+    .close {
+      color: #aaa;
+      float: right;
+      font-size: 28px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .close:hover,
+    .close:focus {
+      color: black;
+      text-decoration: none;
+    }
+    .modal-content h2 {
+      margin-top: 0;
+      font-size: 24px;
+    }
+    .modal-content input {
+      width: 100%;
+      padding: 12px 20px;
+      margin: 8px 0;
+      display: inline-block;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      box-sizing: border-box;
+      font-size: 16px;
+      position: relative;
+    }
+    .modal-content .password-toggle {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      color: #888;
+    }
+    .modal-content button {
+      width: 100%;
+      background-color: #002366;
+      color: white;
+      padding: 14px 20px;
+      margin: 8px 0;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    .modal-content button:hover {
+      background-color: #4645a0;
+    }
+    #snackbar {
+      visibility: hidden;
+      min-width: 250px;
+      background-color: #FFD700;
+      font-family: 'Inter', sans-serif;
+      color: #fff;
+      text-align: center;
+      border-radius: 2px;
+      padding: 16px;
+      position: fixed;
+      z-index: 1;
+      left: 50%;
+      bottom: 30px;
+      transform: translateX(-50%);
+    }
+    #snackbar.show {
+      visibility: visible;
+      animation: fadein 0.5s, fadeout 0.5s 2.5s;
+    }
+    @keyframes fadein {
+      from { bottom: 0; opacity: 0; }
+      to { bottom: 30px; opacity: 1; }
+    }
+    @keyframes fadeout {
+      from { bottom: 30px; opacity: 1; }
+      to { bottom: 0; opacity: 0; }
+    }
+  </style>
+  <script src="https://www.gstatic.com/firebasejs/8.6.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.6.1/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.6.1/firebase-firestore.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.6.1/firebase-storage.js"></script>
+</head>
+<body>
+  <div class="rectangle">
+    <img id="mainProfilePic" class="main-profile-pic" onclick="document.getElementById('profileImage').click()">
+    <input type="file" id="profileImage" hidden onchange="uploadImage(event)">
+    <div class="spinner" id="spinner"></div>
+    <i class="fas fa-camera" onclick="document.getElementById('profileImage').click()"></i>
+    <h1>SuperAdmin</h1>
+    <p>sample@nu-dasma.edu.ph</p>
+    <button class="button" onclick="showChangePasswordModal()">Change Password</button>
+  </div>
+  <div class="top-container">
+    <div class="left-content">
+        <img src="picstest/raw_logo.png" alt="Logo" class="logo">
+        <h6>PAWS UP</h6>
+    </div>
+    
+    <div class="top-content">
+        <h1><a href="SAhome.html" style="text-decoration:none; color:#fff;">Home</a></h1>
+        <h2><a href="SApost.html" style="text-decoration:none; color:#fff;">Post</a></h2>
+        <h3><a href="SAevent.html" style="text-decoration:none; color:#fff;">Event</a></h3>
+        <h4><a href="SAlocker.html" style="text-decoration:none; color:#fff;">Locker</a> </h4>
+    </div>
+    
+    <div class="right-content">
+        <div class="profile-icon" onclick="toggleDropdown()"></div>
+        <div class="dropdown-menu" id="dropdownMenu">
+            <a href="SAprofile.html">Profile</a>
+            <a href="index.html" id="logout-link">Logout</a>
+        </div>
+    </div>
+</div>
+
+  <!-- Change Password Modal -->
+  <div id="changePasswordModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeChangePasswordModal()">&times;</span>
+      <h2>Change Password</h2>
+      <div style="position: relative;">
+        <input type="password" id="currentPassword" placeholder="Current Password">
+        <i class="fas fa-eye password-toggle" onclick="togglePasswordVisibility('currentPassword')"></i>
+      </div>
+      <div style="position: relative;">
+        <input type="password" id="newPassword" placeholder="New Password">
+        <i class="fas fa-eye password-toggle" onclick="togglePasswordVisibility('newPassword')"></i>
+      </div>
+      <div style="position: relative;">
+        <input type="password" id="confirmPassword" placeholder="Confirm New Password">
+        <i class="fas fa-eye password-toggle" onclick="togglePasswordVisibility('confirmPassword')"></i>
+      </div>
+      <button onclick="changePassword()">Submit</button>
+    </div>
+  </div>
+
+  <!-- Snackbar -->
+  <div id="snackbar"></div>
+
+  <script>
+    var firebaseConfig = {
+      apiKey: "AIzaSyAj_kplUzi9kAHOOszUgWnYtd0YHLw-6WA",
+      authDomain: "fir-cli-3e270.firebaseapp.com",
+      projectId: "fir-cli-3e270",
+      storageBucket: "fir-cli-3e270.appspot.com",
+      messagingSenderId: "371609333904",
+      appId: "1:371609333904:web:02734adc1c9e2155a92815"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    auth.onAuthStateChanged(function(user) {
+      if (user) {
+        var uid = user.uid;
+        db.collection('superadmins').doc(uid).get().then(function(doc) {
+          if (doc.exists) {
+            var orgName = doc.data().orgName;
+            var email = doc.data().email;
+            document.querySelector('p').innerText = email;
+            var profileImageUrl = doc.data().profileImage;
+            if (profileImageUrl) {
+              var mainProfilePic = document.getElementById('mainProfilePic');
+              mainProfilePic.src = profileImageUrl;
+              mainProfilePic.alt = "Profile Picture";
+              var profileIcon = document.querySelector('.profile-icon');
+              profileIcon.style.backgroundImage = 'url(' + profileImageUrl + ')';
+            }
+          }
+        }).catch(function(error) {
+          console.log('Error getting document:', error);
+        });
+      }
+    });
+
+    document.getElementById('logout-link').addEventListener('click', function(event) {
+      event.preventDefault();
+      firebase.auth().signOut().then(function() {
+        window.location.href = 'index.html';
+      }).catch(function(error) {
+        console.error('Error signing out:', error);
+      });
+    });
+
+    function uploadImage(event) {
+      var file = event.target.files[0];
+      var uid = firebase.auth().currentUser.uid;
+      var storageRef = firebase.storage().ref('profile-images/' + uid);
+
+      document.getElementById('spinner').style.display = 'block';
+
+      document.getElementById('profileImage').addEventListener('change', function() {
+        if (!this.files.length) {
+          document.getElementById('spinner').style.display = 'none';
+        }
+      });
+
+      var uploadTask = storageRef.put(file);
+
+      uploadTask.on('state_changed', function(snapshot) {
+        var progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+        console.log('Upload is ' + progress + '% done');
+      }, function(error) {
+        console.log(error);
+        document.getElementById('spinner').style.display = 'none';
+      }, function() {
+        uploadTask.snapshot.ref.getDownloadURL().then(function(downloadURL) {
+          db.collection('superadmins').doc(uid).set({
+            profileImage: downloadURL,
+          }, { merge: true }).then(function() {
+            document.getElementById('spinner').style.display = 'none';
+            document.getElementById('mainProfilePic').src = downloadURL;
+            document.getElementById('profileImage').value = "";
+            var profileIcon = document.querySelector('.profile-icon');
+            profileIcon.style.backgroundImage = 'url(' + downloadURL + ')';
+          }).catch(function(error) {
+            console.log('Error saving image URL to Firestore: ', error);
+            document.getElementById('spinner').style.display = 'none';
+          });
+        });
+      });
+    }
+
+    function toggleDropdown() {
+      var dropdown = document.getElementById('dropdownMenu');
+      if (dropdown.style.display === 'block') {
+        dropdown.style.display = 'none';
+      } else {
+        dropdown.style.display = 'block';
+      }
+    }
+
+    window.onclick = function(event) {
+      if (!event.target.matches('.profile-icon')) {
+        var dropdowns = document.getElementsByClassName('dropdown-menu');
+        for (var i = 0; i < dropdowns.length; i++) {
+          var openDropdown = dropdowns[i];
+          if (openDropdown.style.display === 'block') {
+            openDropdown.style.display = 'none';
+          }
+        }
+      }
+      if (!event.target.matches('.top-image')) {
+        var friendRequestsPopup = document.getElementById('friendRequestsPopup');
+        if (friendRequestsPopup.style.display === 'block') {
+          friendRequestsPopup.style.display = 'none';
+        }
+      }
+    }
+
+    function showChangePasswordModal() {
+      document.getElementById('changePasswordModal').style.display = 'block';
+    }
+
+    function closeChangePasswordModal() {
+      document.getElementById('changePasswordModal').style.display = 'none';
+    }
+
+    function changePassword() {
+      var currentPassword = document.getElementById('currentPassword').value;
+      var newPassword = document.getElementById('newPassword').value;
+      var confirmPassword = document.getElementById('confirmPassword').value;
+
+      if (newPassword.length < 6) {
+        showSnackbar('New password must be at least 6 characters long');
+        return;
+      }
+
+      if (newPassword !== confirmPassword) {
+        showSnackbar('New passwords do not match');
+        return;
+      }
+
+      var user = firebase.auth().currentUser;
+      var credential = firebase.auth.EmailAuthProvider.credential(
+        user.email, 
+        currentPassword
+      );
+
+      user.reauthenticateWithCredential(credential).then(function() {
+        user.updatePassword(newPassword).then(function() {
+          showSnackbar('Password changed successfully');
+          clearPasswordFields();
+          closeChangePasswordModal();
+        }).catch(function(error) {
+          showSnackbar('Error: ' + error.message);
+        });
+      }).catch(function(error) {
+        if (error.code === 'auth/wrong-password') {
+          showSnackbar('Current password is invalid.');
+        } else {
+          showSnackbar('Error: ' + error.message);
+        }
+      });
+    }
+
+    function clearPasswordFields() {
+      document.getElementById('currentPassword').value = '';
+      document.getElementById('newPassword').value = '';
+      document.getElementById('confirmPassword').value = '';
+    }
+
+    function showSnackbar(message) {
+      var snackbar = document.getElementById('snackbar');
+      snackbar.innerText = message;
+      snackbar.className = 'show';
+      setTimeout(function() {
+        snackbar.className = snackbar.className.replace('show', '');
+      }, 3000);
+    }
+
+    function togglePasswordVisibility(inputId) {
+      var input = document.getElementById(inputId);
+      var icon = input.nextElementSibling;
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.remove('fa-eye');
+        icon.classList.add('fa-eye-slash');
+      } else {
+        input.type = 'password';
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
+      }
+    }
+
+    function toggleFriendRequests() {
+      var friendRequestsPopup = document.getElementById('friendRequestsPopup');
+      if (friendRequestsPopup.style.display === 'block') {
+        friendRequestsPopup.style.display = 'none';
+      } else {
+        friendRequestsPopup.style.display = 'block';
+        populateFriendRequests();
+      }
+    }
+
+    function populateFriendRequests() {
+      var friendRequestsList = document.getElementById('friendRequestsList');
+      friendRequestsList.innerHTML = '';
+
+      db.collection('admins').where('status', '==', 'x').get()
+        .then((querySnapshot) => {
+          querySnapshot.forEach((doc) => {
+            var data = doc.data();
+            var listItem = document.createElement('li');
+            var friendInfo = document.createElement('div');
+            friendInfo.classList.add('friend-info');
+            var friendName = document.createElement('h3');
+            friendName.textContent = data.orgName;
+            var requestTime = document.createElement('p');
+            requestTime.textContent = `Requested ${data.requested || 'some time ago'}`;
+            friendInfo.appendChild(friendName);
+            friendInfo.appendChild(requestTime);
+            var friendActions = document.createElement('div');
+            friendActions.classList.add('friend-actions');
+            var acceptButton = document.createElement('button');
+            acceptButton.classList.add('accept');
+            acceptButton.textContent = 'Accept';
+            acceptButton.onclick = function() {
+              db.collection('admins').doc(doc.id).update({
+                status: '/'
+              }).then(() => {
+                alert('Accepted ' + data.orgName);
+              }).catch((error) => {
+                console.error("Error updating document: ", error);
+              });
+            };
+            var denyButton = document.createElement('button');
+            denyButton.classList.add('deny');
+            denyButton.textContent = 'Deny';
+            denyButton.onclick = function() {
+              alert('Denied ' + data.orgName);
+            };
+            friendActions.appendChild(acceptButton);
+            friendActions.appendChild(denyButton);
+            listItem.appendChild(friendInfo);
+            listItem.appendChild(friendActions);
+            friendRequestsList.appendChild(listItem);
+          });
+        })
+        .catch((error) => {
+          console.error("Error getting documents: ", error);
+        });
+    }
+  </script>
+</body>
+</html>

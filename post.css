@@ -1,0 +1,712 @@
+/* Base styles */
+/* Circular Progress Loader */
+/* HTML: <div class="loader"></div> */
+/* Circular Progress Loader */
+/* Base styles */
+/* Circular Progress Loader */
+/* HTML: <div class="loader"></div> */
+/* Circular Progress Loader */
+
+/* The popup container */
+/* Hide navigation arrows */
+/* Hide bullet indicators */
+
+/* Modal styles */
+
+.clickable-image {
+    cursor: pointer;
+  }
+  
+/* Image Modal Styles */
+#imageModal {
+    display: none; /* Hidden by default */
+    position: fixed; /* Stay in place */
+    z-index: 1000; /* Sit on top */
+    left: 0;
+    top: 0;
+    width: 100%; /* Full width */
+    height: 100%; /* Full height */
+    overflow: auto; /* Enable scroll if needed */
+    background-color: rgb(0,0,0); /* Fallback color */
+    background-color: rgba(0,0,0,0.9); /* Black w/ opacity */
+  }
+  
+  #modalImage {
+    margin: auto;
+    display: block;
+    width: 80%;
+    max-width: 700px;
+  }
+  
+  #imageModal .close-button {
+    position: absolute;
+    top: 15px;
+    right: 35px;
+    color: #fff;
+    font-size: 40px;
+    font-weight: bold;
+    transition: 0.3s;
+  }
+  
+  #imageModal .close-button:hover,
+  #imageModal .close-button:focus {
+    color: #bbb;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  
+
+.modal {
+    display: none; /* Hidden by default */
+    position: fixed; /* Stay in place */
+    z-index: 1000; /* Sit on top */
+    left: 0;
+    top: 0;
+    width: 100%; /* Full width */
+    height: 100%; /* Full height */
+    overflow: auto; /* Enable scroll if needed */
+    background-color: rgb(0,0,0); /* Fallback color */
+    background-color: rgba(0,0,0,0.4); /* Black w/ opacity */
+  }
+  
+  .modal-content {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: #fefefe;
+    padding: 20px;
+    border: 1px solid #888;
+    width: 80%;
+    max-width: 500px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    border-radius: 10px;
+  }
+  
+  .close-button {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+  }
+  
+  .close-button:hover,
+  .close-button:focus {
+    color: black;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  
+
+
+.swiper-pagination,
+.swiper-pagination-bullet {
+  display: none;
+}
+.swiper-button-prev,
+.swiper-button-next {
+  display: none;
+}   
+.swiper-container {
+    width: 70%; /* Adjust as needed */
+    max-width: 500px; /* Ensure it doesn't exceed the container's width */
+    margin: 0 auto; /* Center the swiper container */
+    overflow: hidden;
+}
+
+.swiper-slide {
+    text-align: center;
+    font-size: 18px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden; /* Ensure content doesn't overflow */
+}
+
+.swiper-slide img {
+    max-width: 100%; /* Ensure the image does not exceed the width of the swiper slide */
+    max-height: 100%; /* Ensure the image does not exceed the height of the swiper slide */
+    object-fit: cover; /* Ensure the image covers the entire area of the swiper slide */
+    border-radius: 15px; /* Optional: Add rounded corners */
+}
+.post-divider {
+    height: 1px;
+    width: calc(100% - 20px); /* Adjusted width to accommodate padding */
+    background: #0071bc;
+    margin: 20px auto; /* Center the divider */
+}
+
+.delete-confirmation-popup {
+    position: fixed;
+    z-index: 1003; /* Higher than your .loader and buttons */
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.4); /* Semi-transparent black */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  
+  /* The popup content */
+  .delete-confirmation-popup .popup-content {
+    background-color: #CFDAEF;  /* Same as your other popups */
+    padding: 20px;
+    border-radius: 10px;  /* Same as your other popups */
+    text-align: center;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3); /* Same as your other popups */
+    width: 80%;
+    max-width: 500px;
+  }
+  
+  /* The popup text */
+  .delete-confirmation-popup p {
+    margin-bottom: 20px;
+  }
+  
+  /* The confirmation buttons */
+  .delete-confirmation-popup .confirm-delete-btn, 
+  .delete-confirmation-popup .cancel-delete-btn {
+    padding: 10px 20px;
+    border-radius: 5px;
+    border: none;
+    font-size: 16px;
+    cursor: pointer;
+    margin: 0 10px; /* Space out the buttons */
+  }
+  
+  .delete-confirmation-popup .confirm-delete-btn {
+    background-color: #f44336; /* Red */
+    color: #fff;
+  }
+  
+  .delete-confirmation-popup .cancel-delete-btn {
+    background-color: #ddd; /* Light gray */
+    color: #333;
+  }
+  
+
+.delete-btn {
+    background-color: transparent;
+    border: none;
+    color: #d61b1b;
+    cursor: pointer;
+    font-size: 16px;
+    padding: 0;
+    margin-left: 100px; /* Adjust as needed */
+    display: flex;
+    align-items: center;
+}
+
+.delete-btn i {
+    margin-left: 450px; /* Adjust spacing between icon and text */
+    margin-top: -10px;
+}
+
+.delete-btn:hover {
+    color: #333;
+}
+
+
+  
+#announcement-post-button, #event-post-button {
+    z-index: 1002; /* Add this line to your button's id selectors */
+}
+.loader {
+    width: 60px;
+    aspect-ratio: 1;
+    border: 15px solid #0a0909;
+    border-radius: 50%;
+    position: absolute;
+    transform: rotate(45deg);
+    z-index: 2; /* Ensure it appears above other elements */
+}
+
+.loader::before {
+    content: "";
+    position: absolute;
+    inset: -15px;
+    border-radius: 50%;
+    border: 15px solid #FFD700;
+    animation: l18 2s infinite linear;
+}
+
+@keyframes l18 {
+    0%   {clip-path:polygon(50% 50%,0 0,0    0,0    0   ,0    0   ,0    0   )}
+    25%  {clip-path:polygon(50% 50%,0 0,100% 0,100% 0   ,100% 0   ,100% 0   )}
+    50%  {clip-path:polygon(50% 50%,0 0,100% 0,100% 100%,100% 100%,100% 100%)}
+    75%  {clip-path:polygon(50% 50%,0 0,100% 0,100% 100%,0    100%,0    100%)}
+    100% {clip-path:polygon(50% 50%,0 0,100% 0,100% 100%,0    100%,0    0   )}
+}
+
+#snackbar {
+    visibility: hidden;
+    min-width: 250px;
+    background-color: #FFD700;
+    font-family: 'Inter', sans-serif;
+    color: #fff;
+    text-align: center;
+    border-radius: 2px;
+    padding: 16px;
+    position: fixed;
+    z-index: 1;
+    left: 50%;
+    bottom: 30px;
+    transform: translateX(-50%);
+}
+
+#snackbar.show {
+    visibility: visible;
+    animation: fadein 0.5s, fadeout 0.5s 2.5s;
+}
+
+@keyframes fadein {
+    from { bottom: 0; opacity: 0; }
+    to { bottom: 30px; opacity: 1; }
+}
+
+@keyframes fadeout {
+    from { bottom: 30px; opacity: 1; }
+    to { bottom: 0; opacity: 0; }
+}
+
+
+
+.search-filter-container {
+    padding: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    top: 100%;
+    margin-top: 20px;
+}
+
+#search-bar {
+    width: 650px;
+    height: 30px;
+    border-radius: 10px;
+    padding: 5px;
+    font-size: 14px;
+    border: 0;
+    margin-right: 10px;
+    margin-top: 5%;
+    margin-bottom: -100px;
+}
+
+#filter-button {
+    background-color: #002366;
+    color: #fff;
+    border: none;
+    border-radius: 5px;
+    padding: 10px 10px;
+    cursor: pointer;
+    font-size: 14px;
+    margin-top: 5%;
+    margin-bottom: -100px;
+}
+
+#filter-button:hover {
+    background-color: #001f4d;
+}
+
+.second-rectangle-container {
+    margin-top: 80px;
+    width: 800px;
+    height: auto;
+    margin: 20px auto;
+    border-radius: 15px;
+    background-color: #CFDAEF;
+    box-shadow: 10px 10px 15px rgba(0, 0, 0, 0.2);
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    margin-bottom: 20px;
+    overflow: auto;
+  }
+  
+  .post {
+    border: 2px solid #002363;
+    border-radius: 10px;
+    padding: 18px;
+    margin-left: 20px;
+    margin-bottom: 25px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1); /* Adds a subtle shadow */
+    transition: all 0.3s ease; /* Smooth transition for hover effect */
+    background-color: #fff; /* Optional: you can choose a different color */
+}
+
+.post:hover {
+    box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.2); /* Enhances shadow when hovered */
+    transform: translateY(-2px); /* Slightly lifts the post when hovered */
+}
+
+
+  .post-header {
+    display: flex;
+    align-items: center;
+  }
+  
+  .profile-picture {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    margin-right: 15px;
+  }
+  
+  .profile-info {
+    flex-grow: 1;
+  }
+  
+  .profile-name {
+    margin: 0;
+  }
+  
+  .post-date {
+    margin: 0;
+    color: #888;
+  }
+  
+  .post-content {
+    margin-top: 5px;
+  }
+  
+  .post-content img {
+    display: block;
+    margin-left: auto;
+    margin-right: auto; 
+    width: 300px;
+    height: 300px;
+    object-fit: cover;
+    border-radius: 15px; /* Adjust this value to change the roundness of the corners */
+}
+
+
+.post-actions {
+    margin-top: 15px;
+}
+
+.third-rectangle-container {
+    width: 800px;
+    height: 400px;
+    margin: 20px auto;
+    border-radius: 15px;
+    background-color: #CFDAEF;
+    box-shadow: 10px 10px 15px rgba(0, 0, 0, 0.2);
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.input-text {
+    width: 100%;
+    height: 62px;
+    border: none;
+    outline: none;
+    font-size: 31px;
+    padding: 5px;
+    box-sizing: border-box;
+    border-radius: 10px;
+    margin-left: auto;
+    margin-right: auto;
+    background-color: #F5F5F5;
+    color: #333;
+    transition: height 0.5s;
+}
+
+#event-description-input {
+    background-color: #CFDAEF;
+}
+
+#announcement-description-input {
+    background-color: #CFDAEF;
+}
+
+.button-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    margin-bottom: 95px;
+    margin-top: 130px;
+}
+
+.button-background {
+    position: relative;
+    width: 800px;
+    height: 145px;
+    margin: 20px auto;
+    margin-top: -5px;
+    margin-bottom: -50px;
+    border-radius: 10px;
+    background-color: #002363;
+    box-shadow: 10px 10px 15px rgba(0, 0, 0, 0.2);
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.title-text {
+    position: absolute;
+    top: 20px;
+    left: 50px;
+    color: #ffffff9a;
+    font-size: 35px;
+}
+
+.button-row {
+    position: absolute;
+    bottom: -10px;
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+}
+
+.button {
+    padding: 15px 30px;
+    border: none;
+    border-radius: 20px;
+    font-size: 24px;
+    cursor: pointer;
+    margin: 5px;
+    z-index: 1001;
+    display: block;
+    pointer-events: auto;
+}
+
+.button:hover {
+    filter: brightness(1.2);
+    transition: filter 1s;
+}
+
+.button-primary {
+    background-color: #fff;
+    color: #002366;
+}
+
+.button-secondary {
+    background-color: #000b20;
+    color: #fff;
+}
+
+#link-button {
+    background-color: #fff;
+    color: #002366;
+}
+
+#event-post-button {
+    background-color: #002363;
+    color: #fff;
+    z-index: 1001
+}
+
+#announcement-post-button {
+    margin-right: 20px;
+    background-color: #002363;
+    color: #fff;
+}
+
+.button-container {
+    position: relative;
+}
+
+.button {
+    position: relative;
+    z-index: 1;
+    padding: 15px 30px;
+    border: none;
+    border-radius: 20px;
+    font-size: 24px;
+    cursor: pointer;
+    margin: 0 10px;
+    margin-bottom: 30px;
+}
+
+.popup-card {
+    position: fixed;
+    z-index: 1;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 0;
+    margin: 0;
+    color: #002366;
+    background-color: rgba(0,0,0,0.4);
+    overflow: auto;
+}
+
+#event-popup-card .input-text {
+    margin-bottom: 20px;
+}
+
+#announcement-popup-card .input-text {
+    margin-bottom: 20px;
+}
+
+.auto-expand {
+    display: block;
+    width: 600px;
+    min-height: 62px;
+    resize: none;
+    overflow: hidden;
+}
+
+.popup-content {
+    background-color: #CFDAEF;
+    margin: 15% auto;
+    padding: 15px;
+    border: 1px solid #888;
+    width: 80%;
+    border-radius: 10px;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    margin-top: 25px;
+    max-width: 70%;
+    max-height: 75%;
+}
+
+.popup-content textarea {
+    width: 100%;
+}
+
+.close-button {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.close-button:hover, .close-button:focus {
+    color: black;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+#event-popup-title {
+    font-family: 'Inter', sans-serif;
+    font-size: 50px;
+    text-align: center;
+    margin-top: 20px;
+    position: relative;
+}
+
+#event-popup-title::after {
+    content: "";
+    display: block;
+    width: 100%;
+    height: 1px;
+    background-color: #002366;
+    margin: 0 auto;
+}
+
+#announcement-popup-title {
+    font-family: 'Inter', sans-serif;
+    font-size: 50px;
+    text-align: center;
+    margin-top: 20px;
+    position: relative;
+}
+
+#announcement-popup-title::after {
+    content: "";
+    display: block;
+    width: 100%;
+    height: 1px;
+    background-color: #002366;
+    margin: 0 auto;
+}
+
+#filter-popup-card {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.filter-button-container {
+    position: relative;
+}
+
+.delete-icon {
+    position: absolute;
+    top: 380px;
+    right: 280px;
+    font-size: 24px;
+    color: red;
+    cursor: pointer;
+    z-index: 1000;
+}
+
+.close-button {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.filter-button-container {
+    position: relative;
+    display: inline-block;
+    margin-bottom: 10px;
+}
+
+.filter-btn {
+    background-color: #002366;
+    color: #fff;
+    border: none;
+    border-radius: 5px;
+    padding: 5px 10px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.filter-btn i {
+    margin-right: 5px;
+}
+
+.filter-dropdown {
+    display: none;
+    position: absolute;
+    background-color: #fff;
+    min-width: 160px;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+    border-radius: 5px;
+    overflow: hidden;
+    z-index: 1000;
+}
+
+.filter-dropdown a {
+    display: block;
+    padding: 12px 16px;
+    color: #002366;
+    text-decoration: none;
+}
+
+.filter-dropdown a:hover {
+    background-color: #f1f1f1;
+}
+
+.filter-submenu {
+    display: none;
+    position: relative;
+    left: 20px;
+    background-color: #f9f9f9;
+    border-left: 1px solid #ddd;
+}
+
+.filter-submenu a {
+    padding-left: 20px;
+}
+

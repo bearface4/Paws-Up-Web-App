@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <link rel="stylesheet" href="top.css">
+  <link rel="stylesheet" href="profile.css">
+  
+
+  
+  <script src="https://www.gstatic.com/firebasejs/8.6.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.6.1/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.6.1/firebase-firestore.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.6.1/firebase-storage.js"></script>
+</head>
+<body>
+  <div class="rectangle">
+    <img id="mainProfilePic" class="main-profile-pic" onclick="document.getElementById('profileImage').click()">
+    <input type="file" id="profileImage" hidden onchange="uploadImage(event)">
+    <div class="spinner" id="spinner"></div>
+    <i class="fas fa-camera" onclick="document.getElementById('profileImage').click()"></i>
+    <h1>RSO Admin</h1>
+    <p>sample@nu-dasma.edu.ph</p>
+    <button class="button" onclick="showChangePasswordModal()">Change Password</button>
+  </div>
+  <div class="top-container">
+    <div class="left-content">
+        <img src="picstest/raw_logo.png" alt="Logo" class="logo">
+        <h6>PAWS UP</h6>
+    </div>
+    
+    <div class="top-content">
+        <h1><a href="home.html" style="text-decoration:none; color:#002363;">Home</a></h1>
+        <h2><a href="post.html" style="text-decoration:none; color:#002363;">Post</a></h2>
+        <h3><a href="event.html" style="text-decoration:none; color:#002363;">Event</a></h3>
+    </div>
+    
+    <div class="right-content">
+        <div class="profile-icon" onclick="toggleDropdown()"></div>
+        <div class="dropdown-menu" id="dropdownMenu">
+            <a href="profile.html">Profile</a>
+            <a href="index.html" id="logout-link">Logout</a>
+        </div>
+    </div>
+</div>
+
+  <!-- Change Password Modal -->
+  <div id="changePasswordModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeChangePasswordModal()">&times;</span>
+      <h2>Change Password</h2>
+      <div style="position: relative;">
+        <input type="password" id="currentPassword" placeholder="Current Password">
+        <i class="fas fa-eye password-toggle" onclick="togglePasswordVisibility('currentPassword')"></i>
+      </div>
+      <div style="position: relative;">
+        <input type="password" id="newPassword" placeholder="New Password">
+        <i class="fas fa-eye password-toggle" onclick="togglePasswordVisibility('newPassword')"></i>
+      </div>
+      <div style="position: relative;">
+        <input type="password" id="confirmPassword" placeholder="Confirm New Password">
+        <i class="fas fa-eye password-toggle" onclick="togglePasswordVisibility('confirmPassword')"></i>
+      </div>
+      <button onclick="changePassword()">Submit</button>
+    </div>
+  </div>
+
+  <!-- Snackbar -->
+  <div id="snackbar"></div>
+
+  <script>
+    var firebaseConfig = {
+      apiKey: "AIzaSyAj_kplUzi9kAHOOszUgWnYtd0YHLw-6WA",
+      authDomain: "fir-cli-3e270.firebaseapp.com",
+      projectId: "fir-cli-3e270",
+      storageBucket: "fir-cli-3e270.appspot.com",
+      messagingSenderId: "371609333904",
+      appId: "1:371609333904:web:02734adc1c9e2155a92815"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    auth.onAuthStateChanged(function(user) {
+      if (user) {
+        var uid = user.uid;
+        db.collection('admins').doc(uid).get().then(function(doc) {
+          if (doc.exists) {
+            var orgName = doc.data().orgName;
+            document.querySelector('h1').innerText = orgName;
+            var email = doc.data().email;
+            document.querySelector('p').innerText = email;
+            var profileImageUrl = doc.data().profileImage;
+            
+            // Fallback profile image
+            var mainProfilePic = document.getElementById('mainProfilePic');
+            if (profileImageUrl) {
+              mainProfilePic.src = profileImageUrl;
+              mainProfilePic.alt = "Profile Picture";
+            } else {
+              mainProfilePic.src = "images/blankprof.png";
+              mainProfilePic.alt = "Default Profile Picture";
+            }
+
+            var profileIcon = document.querySelector('.profile-icon');
+            if (profileImageUrl) {
+              profileIcon.style.backgroundImage = 'url(' + profileImageUrl + ')';
+            } else {
+              profileIcon.style.backgroundImage = 'url(images/blankprof.png)';
+            }
+          }
+        }).catch(function(error) {
+          console.log('Error getting document:', error);
+        });
+      }
+    });
+
+    document.getElementById('logout-link').addEventListener('click', function(event) {
+      event.preventDefault();
+      firebase.auth().signOut().then(function() {
+        window.location.href = 'index.html';
+      }).catch(function(error) {
+        console.error('Error signing out:', error);
+      });
+    });
+
+    function uploadImage(event) {
+      var file = event.target.files[0];
+      var uid = firebase.auth().currentUser.uid;
+      var storageRef = firebase.storage().ref('profile-images/' + uid);
+
+      document.getElementById('spinner').style.display = 'block';
+
+      document.getElementById('profileImage').addEventListener('change', function() {
+        if (!this.files.length) {
+          document.getElementById('spinner').style.display = 'none';
+        }
+      });
+
+      var uploadTask = storageRef.put(file);
+
+      uploadTask.on('state_changed', function(snapshot) {
+        var progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+        console.log('Upload is ' + progress + '% done');
+      }, function(error) {
+        console.log(error);
+        document.getElementById('spinner').style.display = 'none';
+      }, function() {
+        uploadTask.snapshot.ref.getDownloadURL().then(function(downloadURL) {
+          db.collection('admins').doc(uid).set({
+            profileImage: downloadURL,
+          }, { merge: true }).then(function() {
+            document.getElementById('spinner').style.display = 'none';
+            document.getElementById('mainProfilePic').src = downloadURL;
+            document.getElementById('profileImage').value = "";
+            var profileIcon = document.querySelector('.profile-icon');
+            profileIcon.style.backgroundImage = 'url(' + downloadURL + ')';
+          }).catch(function(error) {
+            console.log('Error saving image URL to Firestore: ', error);
+            document.getElementById('spinner').style.display = 'none';
+          });
+        });
+      });
+    }
+
+    function toggleDropdown() {
+      var dropdown = document.getElementById('dropdownMenu');
+      if (dropdown.style.display === 'block') {
+        dropdown.style.display = 'none';
+      } else {
+        dropdown.style.display = 'block';
+      }
+    }
+
+    window.onclick = function(event) {
+      if (!event.target.matches('.profile-icon')) {
+        var dropdowns = document.getElementsByClassName('dropdown-menu');
+        for (var i = 0; i < dropdowns.length; i++) {
+          var openDropdown = dropdowns[i];
+          if (openDropdown.style.display === 'block') {
+            openDropdown.style.display = 'none';
+          }
+        }
+      }
+    }
+
+    function showChangePasswordModal() {
+      document.getElementById('changePasswordModal').style.display = 'block';
+    }
+
+    function closeChangePasswordModal() {
+      document.getElementById('changePasswordModal').style.display = 'none';
+    }
+
+    function changePassword() {
+      var currentPassword = document.getElementById('currentPassword').value;
+      var newPassword = document.getElementById('newPassword').value;
+      var confirmPassword = document.getElementById('confirmPassword').value;
+
+      if (newPassword.length < 6) {
+        showSnackbar('New password must be at least 6 characters long');
+        return;
+      }
+
+      if (newPassword !== confirmPassword) {
+        showSnackbar('New passwords do not match');
+        return;
+      }
+
+      var user = firebase.auth().currentUser;
+      var credential = firebase.auth.EmailAuthProvider.credential(
+        user.email, 
+        currentPassword
+      );
+
+      user.reauthenticateWithCredential(credential).then(function() {
+        user.updatePassword(newPassword).then(function() {
+          showSnackbar('Password changed successfully');
+          clearPasswordFields();
+          closeChangePasswordModal();
+        }).catch(function(error) {
+          showSnackbar('Error: ' + error.message);
+        });
+      }).catch(function(error) {
+        if (error.code === 'auth/wrong-password') {
+          showSnackbar('Current password is invalid.');
+        } else {
+          showSnackbar('Error: ' + error.message);
+        }
+      });
+    }
+
+    function clearPasswordFields() {
+      document.getElementById('currentPassword').value = '';
+      document.getElementById('newPassword').value = '';
+      document.getElementById('confirmPassword').value = '';
+    }
+
+    function showSnackbar(message) {
+      var snackbar = document.getElementById('snackbar');
+      snackbar.innerText = message;
+      snackbar.className = 'show';
+      setTimeout(function() {
+        snackbar.className = snackbar.className.replace('show', '');
+      }, 3000);
+    }
+
+    function togglePasswordVisibility(inputId) {
+      var input = document.getElementById(inputId);
+      var icon = input.nextElementSibling;
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.remove('fa-eye');
+        icon.classList.add('fa-eye-slash');
+      } else {
+        input.type = 'password';
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
+      }
+    }
+
+  </script>
+</body>
+</html>

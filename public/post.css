@@ -1,0 +1,939 @@
+/* Base styles */
+/* Circular Progress Loader */
+/* HTML: <div class="loader"></div> */
+/* Circular Progress Loader */
+
+/* The popup container */
+/* Hide navigation arrows */
+/* Hide bullet indicators */
+
+/* Modal styles */
+
+.clickable-image {
+    cursor: pointer;
+}
+
+/* Image Modal Styles */
+#imageModal {
+    display: none; /* Hidden by default */
+    position: fixed; /* Stay in place and fixed on screen */
+    z-index: 1000; /* Sit on top */
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%); /* Center modal */
+    width: 80%; /* Full width for larger screens */
+    max-width: 700px;
+    height: auto; /* Adjusts based on image size */
+    background-color: rgba(0,0,0,0.9); /* Black with opacity */
+    padding: 20px;
+    box-sizing: border-box;
+    overflow: hidden; /* Hide overflow */
+    border-radius: 10px;
+}
+
+/* Image within Modal */
+#modalImage {
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: auto;
+    border-radius: 8px;
+}
+
+#imageModal .close-button {
+    position: absolute;
+    top: 15px;
+    right: 35px;
+    color: #fff;
+    font-size: 40px;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+#imageModal .close-button:hover,
+#imageModal .close-button:focus {
+    color: #bbb;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+
+.modal {
+    display: none; /* Hidden by default */
+    position: fixed; /* Stay in place */
+    z-index: 1000; /* Sit on top */
+    left: 0;
+    top: 0;
+    width: 100%; /* Full width */
+    height: 100%; /* Full height */
+    overflow: auto; /* Enable scroll if needed */
+    background-color: rgb(0,0,0); /* Fallback color */
+    background-color: rgba(0,0,0,0.4); /* Black w/ opacity */
+}
+
+/* Modal Content */
+.modal-content {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: #fefefe;
+    padding: 20px;
+    border-radius: 10px;
+    width: 80%;
+    max-width: 500px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Button Group - Ensures buttons align side by side */
+.button-group {
+    display: flex;
+    gap: 10px; /* Space between buttons */
+    justify-content: center;
+    width: 100%;
+    margin-top: 20px;
+}
+
+/* Individual Button Styles */
+.confirm-delete-btn, .cancel-delete-btn {
+    padding: 10px 20px;
+    border-radius: 5px;
+    border: none;
+    font-size: 16px;
+    cursor: pointer;
+    max-width: 100px; /* Set a max-width for consistency */
+    flex: 1; /* Makes both buttons take up equal space */
+    text-align: center;
+}
+
+.confirm-delete-btn {
+    background-color: #f44336;
+    color: #fff;
+}
+
+.cancel-delete-btn {
+    background-color: #ddd;
+    color: #333;
+}
+
+
+.close-button {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    margin-right: -475px;
+}
+
+.close-button:hover,
+.close-button:focus {
+    color: black;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+
+.swiper-pagination,
+.swiper-pagination-bullet {
+    display: none;
+}
+.swiper-button-prev,
+.swiper-button-next {
+    display: none;
+}
+.swiper-container {
+    width: 70%; /* Adjust as needed */
+    max-width: 500px; /* Ensure it doesn't exceed the container's width */
+    margin: 0 auto; /* Center the swiper container */
+    overflow: hidden;
+}
+
+.swiper-slide {
+    text-align: center;
+    font-size: 18px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden; /* Ensure content doesn't overflow */
+}
+
+.swiper-slide img {
+    max-width: 100%; /* Ensure the image does not exceed the width of the swiper slide */
+    max-height: 100%; /* Ensure the image does not exceed the height of the swiper slide */
+    object-fit: cover; /* Ensure the image covers the entire area of the swiper slide */
+    border-radius: 15px; /* Optional: Add rounded corners */
+}
+.post-divider {
+    height: 1px;
+    width: calc(100% - 20px); /* Adjusted width to accommodate padding */
+    background: #0071bc;
+    margin: 20px auto; /* Center the divider */
+}
+
+.delete-confirmation-popup {
+    position: fixed;
+    z-index: 1003; /* Higher than your .loader and buttons */
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.4); /* Semi-transparent black */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Delete Confirmation Popup Button Group */
+/* Delete Confirmation Popup Button Group */
+.delete-confirmation-popup .button-group {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px; /* Space between the buttons */
+    flex-direction: row; /* Align buttons side by side */
+    width: 100%; /* Full width to center align buttons */
+    margin-top: 20px; /* Add spacing from text if needed */
+}
+
+.delete-confirmation-popup .confirm-delete-btn,
+.delete-confirmation-popup .cancel-delete-btn {
+    flex: 1; /* Allows buttons to take equal space if needed */
+    max-width: 100px; /* Prevents buttons from stretching too wide */
+    text-align: center;
+}
+
+
+
+/* The popup text */
+.delete-confirmation-popup p {
+    margin-bottom: 20px;
+}
+
+
+
+/* The confirmation buttons */
+.delete-confirmation-popup .confirm-delete-btn,
+.delete-confirmation-popup .cancel-delete-btn {
+    padding: 10px 20px;
+    border-radius: 5px;
+    border: none;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+
+/* Individual button styles */
+.delete-confirmation-popup .confirm-delete-btn {
+    background-color: #f44336;
+    color: #fff;
+}
+
+.delete-confirmation-popup .cancel-delete-btn {
+    background-color: #ddd;
+    color: #333;
+}
+
+.delete-btn {
+    background-color: transparent;
+    border: none;
+    color: #d61b1b;
+    cursor: pointer;
+    font-size: 16px;
+    padding: 0;
+    margin-left: 100px; /* Adjust as needed */
+    display: flex;
+    align-items: center;
+}
+
+.delete-btn i {
+    margin-left: 450px; /* Adjust spacing between icon and text */
+    margin-top: -10px;
+}
+
+.delete-btn:hover {
+    color: #333;
+}
+
+
+#announcement-post-button, #event-post-button {
+    position: fixed; /* Fixes the button in a set position on the screen */
+    bottom: -20px; /* Distance from the bottom of the viewport */
+    right: 500px; /* Distance from the right side of the viewport */
+    z-index: 1001; /* Ensures it stays above other elements */
+    width: 150px; /* Set to auto to prevent full width */
+    padding: 10px 20px; /* Adjust padding for a better click area */
+    font-size: 18px; /* Adjust font size for readability */
+    background-color: #002363;
+    color: #fff;
+    border-radius: 5px;
+    cursor: pointer;
+    text-align: center;
+}
+
+
+.loader {
+    width: 60px;
+    aspect-ratio: 1;
+    border: 15px solid #0a0909;
+    border-radius: 50%;
+    position: absolute;
+    transform: rotate(45deg);
+    z-index: 2; /* Ensure it appears above other elements */
+}
+
+.loader::before {
+    content: "";
+    position: absolute;
+    inset: -15px;
+    border-radius: 50%;
+    border: 15px solid #FFD700;
+    animation: l18 2s infinite linear;
+}
+
+@keyframes l18 {
+    0%   {clip-path:polygon(50% 50%,0 0,0    0,0    0   ,0    0   ,0    0   )}
+    25%  {clip-path:polygon(50% 50%,0 0,100% 0,100% 0   ,100% 0   ,100% 0   )}
+    50%  {clip-path:polygon(50% 50%,0 0,100% 0,100% 100%,100% 100%,100% 100%)}
+    75%  {clip-path:polygon(50% 50%,0 0,100% 0,100% 100%,0    100%,0    100%)}
+    100% {clip-path:polygon(50% 50%,0 0,100% 0,100% 100%,0    100%,0    0   )}
+}
+
+#snackbar {
+    visibility: hidden;
+    min-width: 250px;
+    background-color: #FFD700;
+    font-family: 'Inter', sans-serif;
+    color: #fff;
+    text-align: center;
+    border-radius: 2px;
+    padding: 16px;
+    position: fixed;
+    z-index: 1;
+    left: 50%;
+    bottom: 30px;
+    transform: translateX(-50%);
+}
+
+#snackbar.show {
+    visibility: visible;
+    animation: fadein 0.5s, fadeout 0.5s 2.5s;
+}
+
+@keyframes fadein {
+    from { bottom: 0; opacity: 0; }
+    to { bottom: 30px; opacity: 1; }
+}
+
+@keyframes fadeout {
+    from { bottom: 30px; opacity: 1; }
+    to { bottom: 0; opacity: 0; }
+}
+
+
+
+.search-filter-container {
+    padding: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    top: 100%;
+    margin-top: 20px;
+}
+
+#search-bar {
+    width: 650px;
+    height: 30px;
+    border-radius: 10px;
+    padding: 5px;
+    font-size: 14px;
+    border: 0;
+    margin-right: 10px;
+    margin-top: 5%;
+    margin-bottom: -100px;
+}
+
+#filter-button {
+    background-color: #002366;
+    color: #fff;
+    border: none;
+    border-radius: 5px;
+    padding: 10px 10px;
+    cursor: pointer;
+    font-size: 14px;
+    margin-top: 5%;
+    margin-bottom: -100px;
+}
+
+#filter-button:hover {
+    background-color: #001f4d;
+}
+
+.second-rectangle-container {
+    margin-top: 80px;
+    width: 800px;
+    height: auto;
+    margin: 20px auto;
+    border-radius: 15px;
+    background-color: #CFDAEF;
+    box-shadow: 10px 10px 15px rgba(0, 0, 0, 0.2);
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    margin-bottom: 20px;
+    overflow: auto;
+}
+
+
+.post {
+    border: 2px solid #002363;
+    border-radius: 10px;
+    padding: 18px;
+    margin-left: 20px;
+    margin-bottom: 25px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1); /* Adds a subtle shadow */
+    transition: all 0.3s ease; /* Smooth transition for hover effect */
+    background-color: #fff; /* Optional: you can choose a different color */
+}
+
+.post:hover {
+    box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.2); /* Enhances shadow when hovered */
+    transform: translateY(-2px); /* Slightly lifts the post when hovered */
+}
+
+
+.post-header {
+    display: flex;
+    align-items: center;
+}
+
+.profile-picture {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    margin-right: 15px;
+}
+
+.profile-info {
+    flex-grow: 1;
+}
+
+.profile-name {
+    margin: 0;
+}
+
+.post-date {
+    margin: 0;
+    color: #888;
+}
+
+.post-content {
+    margin-top: 5px;
+}
+
+.post-content img {
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+    width: 300px;
+    height: 300px;
+    object-fit: cover;
+    border-radius: 15px; /* Adjust this value to change the roundness of the corners */
+}
+
+
+.post-actions {
+    margin-top: 15px;
+}
+
+.third-rectangle-container {
+    width: 800px;
+    height: 400px;
+    margin: 20px auto;
+    border-radius: 15px;
+    background-color: #CFDAEF;
+    box-shadow: 10px 10px 15px rgba(0, 0, 0, 0.2);
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.input-text {
+    width: 100%;
+    height: 62px;
+    border: none;
+    outline: none;
+    font-size: 31px;
+    padding: 5px;
+    box-sizing: border-box;
+    border-radius: 10px;
+    margin-left: auto;
+    margin-right: auto;
+    background-color: #F5F5F5;
+    color: #333;
+    transition: height 0.5s;
+}
+
+
+#event-description-input{
+    line-height: 1.5em; /* Set line height */
+    max-height: calc(1.5em * 3); /* Limit height to 6 lines */
+}
+/* Limit Description Text Area to 6 Lines with Scroll */
+#announcement-description-input {
+    line-height: 1.5em; /* Set line height */
+    max-height: calc(1.5em * 6); /* Limit height to 6 lines */
+    overflow-y: auto; /* Enable scrolling if content exceeds 6 lines */
+    resize: none; /* Disable manual resizing */
+    padding: 10px;
+    box-sizing: border-box;
+    background-color: #CFDAEF;
+}
+
+
+
+.button-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    margin-bottom: 95px;
+    margin-top: 130px;
+}
+
+.button-background {
+    position: relative;
+    width: 800px;
+    height: 145px;
+    margin: 20px auto;
+    margin-top: -5px;
+    margin-bottom: -50px;
+    border-radius: 10px;
+    background-color: #002363;
+    box-shadow: 10px 10px 15px rgba(0, 0, 0, 0.2);
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.title-text {
+    position: absolute;
+    top: 20px;
+    left: 50px;
+    color: #ffffff9a;
+    font-size: 35px;
+}
+
+.button-row {
+    position: absolute;
+    bottom: -10px;
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+}
+
+.button {
+    padding: 15px 30px;
+    border: none;
+    border-radius: 20px;
+    font-size: 24px;
+    cursor: pointer;
+    margin: 5px;
+    z-index: 1001;
+    display: block;
+    pointer-events: auto;
+}
+
+.button:hover {
+    filter: brightness(1.2);
+    transition: filter 1s;
+}
+
+.button-primary {
+    background-color: #fff;
+    color: #002366;
+}
+
+.button-secondary {
+    background-color: #000b20;
+    color: #fff;
+}
+
+#link-button {
+    background-color: #fff;
+    color: #002366;
+}
+
+#event-post-button {
+    background-color: #002363;
+    color: #fff;
+    z-index: 1001
+}
+
+#announcement-post-button {
+    margin-left: 600px;
+    background-color: #002363;
+    color: #fff;
+}
+
+
+.button {
+    position: relative;
+    z-index: 1;
+    padding: 15px 30px;
+    border: none;
+    border-radius: 20px;
+    font-size: 24px;
+    cursor: pointer;
+    margin: 0 10px;
+    margin-bottom: 30px;
+}
+
+.popup-card {
+    position: fixed;
+    z-index: 1;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 0;
+    margin: 0;
+    color: #002366;
+    background-color: rgba(0,0,0,0.4);
+    overflow: auto;
+}
+
+#event-popup-card .input-text {
+    margin-bottom: 20px;
+}
+
+#announcement-popup-card .input-text {
+    margin-bottom: 20px;
+}
+
+.auto-expand {
+    display: block;
+    width: 600px;
+    min-height: 62px;
+    resize: none;
+    overflow: hidden;
+}
+
+/* Popup Content Styling */
+.popup-content {
+    background-color: #CFDAEF;
+    padding: 20px;
+    border-radius: 10px;
+    max-width: 70%;
+    width: 80%;
+    max-height: 75%;
+    overflow: hidden; /* Prevents overflow */
+    position: fixed; /* Remains fixed in the center */
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.popup-content textarea {
+    width: 100%;
+}
+
+.close-button {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.close-button:hover, .close-button:focus {
+    color: black;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+#event-popup-title {
+    font-family: 'Inter', sans-serif;
+    font-size: 50px;
+    text-align: center;
+    margin-top: 20px;
+    position: relative;
+}
+
+#event-popup-title::after {
+    content: "";
+    display: block;
+    width: 100%;
+    height: 1px;
+    background-color: #002366;
+    margin: 0 auto;
+}
+
+#announcement-popup-title {
+    font-family: 'Inter', sans-serif;
+    font-size: 50px;
+    text-align: center;
+    margin-top: 20px;
+    position: relative;
+}
+
+#announcement-popup-title::after {
+    content: "";
+    display: block;
+    width: 100%;
+    height: 1px;
+    background-color: #002366;
+    margin: 0 auto;
+}
+
+#filter-popup-card {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.filter-button-container {
+    position: relative;
+}
+
+.delete-icon {
+    position: absolute;
+    top: 380px;
+    right: 280px;
+    font-size: 24px;
+    color: red;
+    cursor: pointer;
+    z-index: 1000;
+}
+
+.close-button {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.filter-button-container {
+    position: relative;
+    display: inline-block;
+    margin-bottom: 10px;
+}
+
+.filter-btn {
+    background-color: #002366;
+    color: #fff;
+    border: none;
+    border-radius: 5px;
+    padding: 5px 10px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.filter-btn i {
+    margin-right: 5px;
+}
+
+.filter-dropdown {
+    display: none;
+    position: absolute;
+    background-color: #fff;
+    min-width: 160px;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+    border-radius: 5px;
+    overflow: hidden;
+    z-index: 1000;
+}
+
+.filter-dropdown a {
+    display: block;
+    padding: 12px 16px;
+    color: #002366;
+    text-decoration: none;
+}
+
+.filter-dropdown a:hover {
+    background-color: #f1f1f1;
+}
+
+.filter-submenu {
+    display: none;
+    position: relative;
+    left: 20px;
+    background-color: #f9f9f9;
+    border-left: 1px solid #ddd;
+}
+
+.filter-submenu a {
+    padding-left: 20px;
+}
+
+/* Mobile Responsive Styles */
+@media (max-width: 768px) {
+    /* Post Button Adjustment for Mobile View */
+    #announcement-post-button, #event-post-button {
+        position: fixed; /* Fix position on screen */
+        bottom: 20px; /* Position 20px from the bottom */
+        right: 120px; /* Align button with a small margin from the right */
+        width: 120px; /* Adjust width to fit smaller screens */
+        padding: 10px; /* Smaller padding for compact appearance */
+        font-size: 16px; /* Smaller font for readability on mobile */
+        z-index: 1001; /* Ensure visibility over other elements */
+    }
+
+    /* Other Mobile Adjustments */
+    .button-container {
+        display: flex;
+        flex-direction: row;
+        justify-content: center;
+        width: 100%;
+        max-width: 475px;
+        margin: 130px auto 95px auto;
+    }
+
+    /* Additional Adjustments for Button Visibility */
+    .button-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+    }
+    
+    /* Ensure modals take up the full screen on mobile */
+    #imageModal, .modal, .popup-card {
+        width: 100%;
+        height: 100%;
+    }
+
+    .modal-content, .popup-content {
+        width: 90%;
+        max-width: none;
+        padding: 15px;
+    }
+
+    /* Adjust buttons and text input for smaller screens */
+    .button {
+        font-size: 16px; /* Reduce font size on buttons */
+        padding: 8px 12px; /* Adjust padding to shrink buttons */
+        margin-bottom: 20px; /* Remove bottom margin for side-by-side layout */
+        right: 0px;
+        flex: 1; /* Make buttons take equal space */
+    }
+
+    .input-text {
+        font-size: 18px;
+        padding: 10px;
+        height: auto;
+    }
+
+    /* Adjust the width and layout of the swiper container */
+    .swiper-container {
+        width: 90%;
+        max-width: 100%;
+    }
+
+    /* Posts and containers responsive to smaller screens */
+    .second-rectangle-container, .third-rectangle-container {
+        width: 90%;
+        margin: 20px auto;
+        padding: 10px;
+    }
+
+    .post {
+        padding: 15px;
+        right: 100px;
+    }
+
+    .profile-picture {
+        width: 40px;
+        height: 40px;
+    }
+
+    .profile-info {
+        max-width: 100%; /* Ensure it doesn't exceed the container width */
+    }
+
+    .profile-name{
+        font-size: 20px;
+    }
+
+    .post-content img {
+        width: 100%;
+        height: auto;
+    }
+
+    /* Ensure the search bar fits smaller screens */
+    #search-bar {
+        width: 100%;
+    }
+
+    /* Make the button container fit properly on mobile */
+    .button-container {  
+        display: flex; /* Flexbox for side-by-side button alignment */
+        flex-direction: row; /* Keep buttons in a row (side by side) */
+        justify-content: space-between; /* Add space between the buttons */
+        align-items: center; /* Vertically center buttons */
+        width: 100%; /* Ensure the container takes full width */
+        max-width: 475px; /* Set a max width to keep it from stretching too much */
+        margin: 130px auto 95px auto; /* Center the container and reduce margins */
+    }
+
+    /* Adjust the layout of buttons */
+    .button-row {
+        display: flex; /* Flexbox for side-by-side layout */
+        justify-content: space-between; /* Space between buttons */
+        align-items: center;
+        width: 100%;
+    }
+
+    /* Adjust loader size on smaller screens */
+    .loader {
+        width: 40px;
+        border: 10px solid #0a0909;
+    }
+
+    .loader::before {
+        inset: -10px;
+        border: 10px solid #FFD700;
+    }
+
+    /* Delete button on posts */
+    .delete-btn {
+        margin-left: auto;
+        margin-right: 0;
+        font-size: 14px;
+    }
+
+    .delete-btn i {
+        margin-left: auto;
+        margin-top: 0;
+    }
+
+    /* Snackbar size adjustment */
+    #snackbar {
+        width: 80%;
+    }
+
+    /* Filters dropdown responsive */
+    .filter-button-container {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+    }
+
+    .filter-btn {
+        width: 100%;
+        text-align: center;
+    }
+}

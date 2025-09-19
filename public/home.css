@@ -1,0 +1,199 @@
+/* Base styles (for larger screens) */
+.bottom-container {
+    display: flex;
+    font-size: 35px;
+    color: #002366;
+    justify-content: flex-end;
+    margin-top: 370px;
+    margin-left: 50px;
+    margin-right: 50px;
+}
+
+.rectangle {
+    position: relative;
+    width: 200px;
+    height: 240px;
+    border-radius: 30px;
+    margin-bottom: 50px;
+    background-color: #CFDAEF;
+    text-align: center;
+    line-height: 240px;
+    transition: transform 0.3s;
+    margin-right: 30px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+}
+
+.rectangle h2 {
+    margin-bottom: -50px;
+}
+
+.middle-text-container {
+    text-align: left;
+    padding: 20px;
+    margin-left: 30px;
+    margin-bottom: 245px;
+    position: absolute;
+    bottom: 0;
+    width: calc(100% - 80px);
+}
+
+.middle-text-container h1 {
+    font-size: 33px;
+    color: #CFDAEF;
+    margin-bottom: -5px;
+}
+
+.middle-text-container h2 {
+    font-size: 95px;
+    color: #fff;
+    margin: 0;
+}
+
+.middle-text-container h3 {
+    font-size: 18px;
+    color: #CFDAEF;
+    margin: 0;
+}
+
+.post-image,
+.event-image {
+    position: absolute;
+    z-index: 1;
+    width: 220px;
+    height: auto;
+    transition: transform 0.3s;
+}
+
+.post-image {
+    top: -100px;
+    left: 63%;
+    transform: translateX(-50%);
+}
+
+.event-image {
+    top: -135px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.rectangle:hover {
+    transform: scale(1.1);
+}
+
+.rectangle:hover .post-image,
+.rectangle:hover .event-image {
+    transform: scale(1.1) translateX(-45%);
+}
+
+.rectangle:hover h2,
+.rectangle:hover h3 {
+    color: #FFD700;
+    text-shadow: 2px 2px 4px rgba(0, 0, 255, 0.5);
+}
+
+.popup-container {
+    position: absolute;
+    top: -200px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 200px;
+    padding: 10px;
+    background-color: rgba(255, 255, 255, 0.8);
+    border-radius: 10px;
+    display: none;
+    z-index: 999;
+}
+
+.rectangle:hover .popup-container {
+    display: block;
+}
+
+.popup-content {
+    font-size: 16px;
+    color: #002366;
+    line-height: 20px;
+}
+
+/* Base styles for larger screens */
+#orgName {
+    font-size: 80px; /* Default size for larger screens */
+}
+
+
+/* Responsive styles for smaller screens */
+@media (max-width: 600px) {
+    .bottom-container {
+        flex-direction: column;
+        align-items: center;
+        margin-left: 10px;
+        margin-right: 10px;
+        font-size: 16px; /* Adjusted font size for mobile */
+        margin-top: 100px; /* Adjust the top margin to move cards higher */
+    }
+
+    .rectangle {
+        width: 270px;
+        height: 75px;
+        margin-right: 0;
+        margin-bottom: 20px;
+        padding: 20px;
+        display: flex;
+        align-items: center; /* Center vertically */
+        justify-content: flex-end; /* Align content to the right */
+        text-align: right;
+        line-height: 1.2;
+    }
+
+    .rectangle h2 {
+        font-size: 40px;
+        line-height: 1.5;
+        margin-bottom: 10px;
+        text-align: right;
+        width: 100%; /* Ensures h2 takes the full width for alignment */
+    }
+
+
+    .middle-text-container {
+        padding: 10px;
+        margin-left: 0;
+        margin-bottom: 20px;
+        margin-top: 50px; /* Move the text container higher as well */
+        position: relative; /* Adjusted position */
+        width: 100%;
+    }
+
+    .middle-text-container h1 {
+        font-size: 12px; /* Smaller font size */
+    }
+
+    .middle-text-container h2 {
+        font-size: 15px; /* Significantly reduced font size for h2 */
+    }
+
+    .middle-text-container h3 {
+        font-size: 12px; /* Smaller font size */
+    }
+
+    .post-image{
+        width: 130px; /* Reduce image size for mobile */
+        top: -25px; /* Adjust position for smaller screens */
+        left: 65px;
+    }
+    .event-image {
+        width: 160px; /* Reduce image size for mobile */
+        top: -25px; /* Adjust position for smaller screens */
+        left: 50px;
+    }
+}
+
+
+
+/* Media query for smaller screens */
+@media (max-width: 600px) {
+    #orgName {
+        font-size: 35px !important; /* Reduced font size for mobile screens */
+        line-height: 1.2; /* Adjust the line height for better readability */
+    }
+}

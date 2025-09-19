@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Post</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="SApost.css">
+    <link rel="stylesheet" href="SAtop.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    <script src="https://www.gstatic.com/firebasejs/8.6.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.6.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.6.1/firebase-firestore.js"></script>
+</head>
+<body>
+    <div class="search-filter-container">
+        <input type="text" id="search-bar" placeholder="Search...">
+        <button id="filter-button"><i class="fas fa-filter"></i></button>
+    </div>
+
+    <div class="top-container">
+        <div class="left-content">
+            <img src="picstest/raw_logo.png" alt="Logo" class="logo">
+            <h6>PAWS UP</h6>
+        </div>
+        
+        <div class="top-content">
+            <h1><a href="SAhome.html" style="text-decoration:none; color:#fff;">Home</a></h1>
+            <h2><a href="SApost.html" style="text-decoration:none; color:#FFD700;">Post</a></h2>
+            <h3><a href="SAevent.html" style="text-decoration:none; color:#fff;">Event</a></h3>
+            <h4><a href="SAlocker.html" style="text-decoration:none; color:#fff;">Locker</a> </h4>
+        </div>
+        
+        <div class="right-content">
+            <div class="profile-icon" onclick="toggleDropdown()"></div>
+            <div class="dropdown-menu" id="dropdownMenu">
+                <a href="SAprofile.html">Profile</a>
+                <a href="index.html" id="logout-link">Logout</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="friend-requests-popup" id="friendRequestsPopup">
+        <ul id="friendRequestsList">
+            <!-- Friend requests will be dynamically populated here -->
+        </ul>
+    </div>
+
+    <div class="rectangle-container" id="rectangle-container">
+        <div class="second-rectangle-container" id="second-rectangle-container">
+            <div class="skeleton-loader">
+                <div class="skeleton skeleton-image"></div>
+                <div class="skeleton skeleton-text"></div>
+                <div class="skeleton skeleton-text"></div>
+            </div>
+        </div>
+    </div>
+    <!-- Image Modal -->
+    <div id="imageModal" class="modal">
+        <span class="close-button" id="closeImageModal">&times;</span>
+        <img class="modal-content" id="modalImage">
+    </div>
+
+    <!-- Password Confirmation Modal -->
+    <div id="passwordConfirmationModal" class="modal">
+      <div class="modal-content">
+          <span class="close-button" id="closePasswordModal">&times;</span>
+          <p>Please enter your password to confirm deletion:</p>
+          <div class="password-wrapper">
+              <input type="password" id="passwordInput" placeholder="Password">
+              <i id="togglePassword" class="fa fa-eye password-icon"></i>
+          </div>
+          <button id="confirmPasswordButton">Confirm</button>
+      </div>
+  </div>
+
+  
+    <div id="snackbar"></div>
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script>
+        var firebaseConfig = {
+            apiKey: "AIzaSyAj_kplUzi9kAHOOszUgWnYtd0YHLw-6WA",
+            authDomain: "fir-cli-3e270.firebaseapp.com",
+            projectId: "fir-cli-3e270",
+            storageBucket: "fir-cli-3e270.appspot.com",
+            messagingSenderId: "371609333904",
+            appId: "1:371609333904:web:02734adc1c9e2155a92815"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const auth = firebase.auth();
+
+        firebase.auth().onAuthStateChanged((user) => {
+            if (user) {
+                // User is signed in.
+                fetchAndDisplayPosts(user);
+            } else {
+                // No user is signed in.
+            }
+        });
+
+        auth.onAuthStateChanged(function(user) {
+    if (user) {
+        // User is signed in
+        var uid = user.uid;
+        db.collection('superadmins').doc(uid).get().then(function(doc) {
+            if (doc.exists) {
+                var profileImageUrl = doc.data().profileImage;
+                
+                if (profileImageUrl) {
+                    var profileIcon = document.querySelector('.profile-icon');
+                    profileIcon.style.backgroundImage = 'url(' + profileImageUrl + ')';
+                } else {
+                    console.log('No profile image URL found');
+                }
+            } else {
+                console.log('No such document');
+            }
+        }).catch(function(error) {
+            console.log('Error getting document:', error);
+        });
+    }
+});
+
+        function createImageSlider(imageUrls) {
+            if (imageUrls.length === 1) {
+                return `<img src="${imageUrls[0]}" alt="Announcement Image" class="clickable-image" style="width: 91%; margin-top: 20px;">`;
+            }
+            let sliderHtml = '<div class="swiper-container"><div class="swiper-wrapper">';
+            imageUrls.forEach(url => {
+                sliderHtml += `<div class="swiper-slide"><img src="${url}" alt="Announcement Image" class="clickable-image"></div>`;
+            });
+            sliderHtml += '</div><div class="swiper-pagination"></div><div class="swiper-button-next"></div><div class="swiper-button-prev"></div></div>';
+            return sliderHtml;
+        }
+
+        async function fetchAndDisplayPosts() {
+            const user = firebase.auth().currentUser;
+            if (!user) {
+                return;
+            }
+            const userId = user.uid;
+            try {
+                const announcementsRef = db.collection('announcements');
+                const snapshot = await announcementsRef.get();
+                const container = document.getElementById('second-rectangle-container');
+                container.innerHTML = ''; // Clear existing content
+                const docsArray = snapshot.docs;
+                docsArray.forEach((doc, index) => {
+                    const data = doc.data();
+                    const postElement = document.createElement('div');
+                    postElement.className = 'post';
+                    postElement.innerHTML = `
+                        <div class="post-header">
+                            <img src="${data.profileImage}" alt="Profile Picture" class="profile-picture">
+                            <div class="profile-info">
+                                <h3 class="profile-name">${data.orgName}</h3>
+                                <p class="post-date">${new Date(data.timestamp.toDate()).toLocaleDateString()}</p>
+                            </div>
+                            <button class="delete-btn" data-doc-id="${doc.id}"><i class="fas fa-trash-alt"></i></button>
+                        </div>
+                        <div class="post-content">
+                            <p>${data.description}</p>
+                            ${data.imageUrl ? `<img src="${data.imageUrl}" alt="Announcement Image" class="clickable-image" style="width: 91%; margin-top: 20px;">` : ''}
+                            ${data.imageUrls ? createImageSlider(data.imageUrls) : ''}
+                        </div>
+                    `;
+                    // Add event listener for delete button
+                    postElement.querySelector('.delete-btn').addEventListener('click', () => {
+                        showDeleteConfirmationPopup(container, postElement, doc.id);
+                    });
+                    container.appendChild(postElement);
+                });
+                // Initialize Swiper after the DOM is updated, but only if there are multiple images
+                if (document.querySelectorAll('.swiper-container').length > 0) {
+                    new Swiper('.swiper-container', {
+                        direction: 'horizontal',
+                        loop: false,
+                        pagination: {
+                            el: '.swiper-pagination',
+                            clickable: true,
+                        },
+                        navigation: {
+                            nextEl: '.swiper-button-next',
+                            prevEl: '.swiper-button-prev',
+                        },
+                        scrollbar: {
+                            el: '.swiper-scrollbar',
+                        },
+                        observer: true,
+                        observeParents: true,
+                    });
+                }
+                // Attach click event listeners to images
+                attachImageClickListeners();
+            } catch (error) {
+                console.error("Error fetching announcements: ", error);
+                showSnackbar('Failed to fetch announcements.');
+            }
+        }
+
+        function attachImageClickListeners() {
+            document.querySelectorAll('.clickable-image').forEach(img => {
+                img.addEventListener('click', function() {
+                    const imageModal = document.getElementById('imageModal');
+                    const modalImage = document.getElementById('modalImage');
+                    imageModal.style.display = 'block';
+                    modalImage.src = this.src;
+                });
+            });
+        }
+
+        function showSnackbar(message) {
+            const snackbar = document.getElementById('snackbar');
+            snackbar.textContent = message;
+            snackbar.className = 'show';
+            setTimeout(() => {
+                snackbar.className = snackbar.className.replace('show', '');
+            }, 3000);
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            // Close modal when clicking the close button
+            document.getElementById('closeImageModal').addEventListener('click', function() {
+                document.getElementById('imageModal').style.display = 'none';
+            });
+
+            // Fetch and display posts
+            fetchAndDisplayPosts();
+        });
+
+        function showDeleteConfirmationPopup(container, postElement, docId) {
+            const popup = document.createElement('div');
+            popup.className = 'delete-confirmation-popup';
+            popup.innerHTML = `
+                <div class="popup-content">
+                    <p>Are you sure you want to delete this announcement?</p>
+                    <button class="confirm-delete-btn">Yes</button>
+                    <button class="cancel-delete-btn">No</button>
+                </div>
+            `;
+            // Append popup to container
+            container.appendChild(popup);
+            // Add event listeners for confirmation buttons
+            popup.querySelector('.confirm-delete-btn').addEventListener('click', () => {
+                container.removeChild(popup);
+                showPasswordConfirmationModal(docId);
+            });
+            popup.querySelector('.cancel-delete-btn').addEventListener('click', () => {
+                container.removeChild(popup);
+            });
+        }
+
+        function showPasswordConfirmationModal(docId) {
+            const passwordModal = document.getElementById('passwordConfirmationModal');
+            passwordModal.style.display = 'block';
+            document.getElementById('confirmPasswordButton').onclick = async function() {
+                const password = document.getElementById('passwordInput').value;
+                const user = firebase.auth().currentUser;
+                if (user) {
+                    const credential = firebase.auth.EmailAuthProvider.credential(user.email, password);
+                    try {
+                        await user.reauthenticateWithCredential(credential);
+                        await db.collection('announcements').doc(docId).delete();
+                        passwordModal.style.display = 'none';
+                        showSnackbar('Announcement deleted.');
+                        document.getElementById('passwordInput').value = '';
+                        document.querySelector(`[data-doc-id="${docId}"]`).closest('.post').remove();
+                    } catch (error) {
+                        console.error("Error reauthenticating user: ", error);
+                        showSnackbar('Incorrect password. Please try again.');
+                    }
+                } else {
+                    showSnackbar('User not authenticated.');
+                }
+            };
+            document.getElementById('closePasswordModal').onclick = function() {
+                passwordModal.style.display = 'none';
+            };
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            const searchBar = document.getElementById('search-bar');
+            const postsContainer = document.getElementById('second-rectangle-container');
+            let originalPosts = []; // Store the original unfiltered posts
+
+            searchBar.addEventListener('input', async function() {
+                const searchTerm = this.value.toLowerCase();
+                console.log('Search Term:', searchTerm); // Debugging line
+                const user = firebase.auth().currentUser;
+                if (!user) {
+                    alert('User not authenticated.');
+                    return;
+                }
+                const userId = user.uid;
+                const postsRef = db.collection('announcements');
+                const snapshot = await postsRef.get();
+                originalPosts = snapshot.docs.map(doc => {
+                    return { ...doc.data(), id: doc.id }; // Ensure the ID is included in the post data
+                });
+                console.log('Original Posts:', originalPosts); // Debugging line
+                const postsToRender = searchTerm
+                    ? originalPosts.filter(post => post.description && post.description.toLowerCase().includes(searchTerm))
+                    : originalPosts;
+                renderPosts(postsToRender);
+            });
+
+            function renderPosts(posts) {
+                // Sort the posts by timestamp in descending order
+                posts.sort((a, b) => b.timestamp.toMillis() - a.timestamp.toMillis());
+                postsContainer.innerHTML = '';
+                for (const post of posts) {
+                    const postElement = createPostElement(post);
+                    postsContainer.appendChild(postElement);
+                }
+                // Initialize Swiper after the DOM is updated
+                new Swiper('.swiper-container', {
+                    direction: 'horizontal',
+                    loop: false,
+                    pagination: {
+                        el: '.swiper-pagination',
+                        clickable: true,
+                    },
+                    navigation: {
+                        nextEl: '.swiper-button-next',
+                        prevEl: '.swiper-button-prev',
+                    },
+                    scrollbar: {
+                        el: '.swiper-scrollbar',
+                    },
+                    observer: true,
+                    observeParents: true,
+                });
+            }
+
+            function createPostElement(post) {
+                const postElement = document.createElement('div');
+                postElement.className = 'post';
+                postElement.innerHTML = `
+                    <div class="post-header">
+                        <img src="${post.profileImage}" alt="Profile Picture" class="profile-picture">
+                        <div class="profile-info">
+                            <h3 class="profile-name">${post.orgName}</h3>
+                            <p class="post-date">${new Date(post.timestamp.toDate()).toLocaleDateString()}</p>
+                        </div>
+                        <button class="delete-btn" data-doc-id="${post.id}"><i class="fas fa-trash-alt"></i></button>
+                    </div>
+                    <div class="post-content">
+                        <p>${post.description}</p>
+                        ${post.imageUrls ? createImageSlider(post.imageUrls) : ''}
+                    </div>
+                `;
+                // Add event listener for delete button
+                postElement.querySelector('.delete-btn').addEventListener('click', () => {
+                    const container = document.getElementById('second-rectangle-container');
+                    const docId = post.id;
+                    showDeleteConfirmationPopup(container, postElement, docId);
+                });
+                // Attach click event listeners to images
+                postElement.querySelectorAll('.post-content img').forEach(img => {
+                    img.addEventListener('click', function() {
+                        const imageModal = document.getElementById('imageModal');
+                        const modalImage = document.getElementById('modalImage');
+                        imageModal.style.display = 'block';
+                        modalImage.src = this.src;
+                    });
+                });
+                return postElement;
+            }
+        });
+
+        function toggleFriendRequests() {
+            var friendRequestsPopup = document.getElementById('friendRequestsPopup');
+            if (friendRequestsPopup.style.display === 'block') {
+                friendRequestsPopup.style.display = 'none';
+            } else {
+                friendRequestsPopup.style.display = 'block';
+                populateFriendRequests(); // Call function to populate friend requests
+            }
+        }
+
+        function populateFriendRequests() {
+            var friendRequestsList = document.getElementById('friendRequestsList');
+            friendRequestsList.innerHTML = '';
+            db.collection('admins').where('status', '==', 'x').get()
+                .then((querySnapshot) => {
+                    querySnapshot.forEach((doc) => {
+                        var data = doc.data();
+                        var listItem = document.createElement('li');
+                        var friendInfo = document.createElement('div');
+                        friendInfo.classList.add('friend-info');
+                        var friendName = document.createElement('h3');
+                        friendName.textContent = data.orgName;
+                        var requestTime = document.createElement('p');
+                        requestTime.textContent = `Requested ${data.requested || 'some time ago'}`;
+                        friendInfo.appendChild(friendName);
+                        friendInfo.appendChild(requestTime);
+                        var friendActions = document.createElement('div');
+                        friendActions.classList.add('friend-actions');
+                        var acceptButton = document.createElement('button');
+                        acceptButton.classList.add('accept');
+                        acceptButton.textContent = 'Accept';
+                        acceptButton.onclick = function() {
+                            db.collection('admins').doc(doc.id).update({
+                                status: '/'
+                            }).then(() => {
+                                alert('Accepted ' + data.orgName);
+                            }).catch((error) => {
+                                console.error("Error updating document: ", error);
+                            });
+                        };
+                        var denyButton = document.createElement('button');
+                        denyButton.classList.add('deny');
+                        denyButton.textContent = 'Deny';
+                        denyButton.onclick = function() {
+                            alert('Denied ' + data.orgName);
+                        };
+                        friendActions.appendChild(acceptButton);
+                        friendActions.appendChild(denyButton);
+                        listItem.appendChild(friendInfo);
+                        listItem.appendChild(friendActions);
+                        friendRequestsList.appendChild(listItem);
+                    });
+                })
+                .catch((error) => {
+                    console.error("Error getting documents: ", error);
+                });
+        }
+
+        window.addEventListener("load", function() {
+            const swipers = document.querySelectorAll('.swiper-container');
+            swipers.forEach(swiperContainer => {
+                new Swiper(swiperContainer, {
+                    direction: 'horizontal',
+                    loop: false,
+                    pagination: {
+                        el: '.swiper-pagination',
+                        clickable: true,
+                    },
+                    navigation: {
+                        nextEl: '.swiper-button-next',
+                        prevEl: '.swiper-button-prev',
+                    },
+                    observer: true,
+                    observeParents: true,
+                });
+            });
+        });
+
+        // Close the friend requests popup if the user clicks outside of it
+        window.onclick = function(event) {
+            if (!event.target.matches('.top-image')) {
+                var friendRequestsPopup = document.getElementById('friendRequestsPopup');
+                if (friendRequestsPopup.style.display === 'block') {
+                    friendRequestsPopup.style.display = 'none';
+                }
+            }
+            // Close other popups (if any) by calling your existing window.onclick function
+            closeDropdowns(event);
+        }
+
+        function toggleDropdown() {
+            var dropdown = document.getElementById('dropdownMenu');
+            if (dropdown.style.display === 'block') {
+                dropdown.style.display = 'none';
+            } else {
+                dropdown.style.display = 'block';
+            }
+        }
+        
+
+              const togglePassword = document.querySelector('#togglePassword');
+      const passwordInput = document.querySelector('#passwordInput');
+
+togglePassword.addEventListener('click', function (e) {
+    const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+    passwordInput.setAttribute('type', type);
+    this.classList.toggle('fa-eye-slash');
+});
+
+    </script>
+</body>

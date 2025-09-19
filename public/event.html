@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Event</title>
+
+  <link rel="stylesheet" href="top.css" />
+  <link rel="stylesheet" href="event.css" />
+
+  <!-- Inline Styles -->
+  
+</head>
+<body>
+  <div class="left-container">
+    <!-- Event and Archive List Container -->
+    <div class="event-list">
+      <div class="event-list-heading" style="background-color: #002363; color: #fff; font-size: 18px">
+        Event Lists
+      </div>
+    </div>
+    <div class="archive-text" id="archives" style="background-color: #002366; color: #fff; font-size: 18px">
+      Archives <span class="arrow">&#9660;</span>
+    </div>
+    <div class="archive-items" id="archiveItems" style="display: none"></div>
+
+    <!-- Registered Users Table -->
+    <table class="user-details-table" id="registered-users-table" style="display: none">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Section</th>
+          <th>Department</th>
+          <th>Email</th>
+          <th>Student ID</th>
+          <th>Attended</th>
+        </tr>
+      </thead>
+      <tbody id="registered-users"></tbody>
+    </table>
+
+    <!-- Sub Container for registration, QR scanning, and export -->
+    <div class="sub-container-wrapper" id="sub-container-wrapper" style="display: none; gap: 20px; margin-top: 20px;">
+      <div class="sub-container" id="sub-container-x">
+        <div class="big-x">X</div>
+        <div class="text-below">Close Register</div>
+      </div>
+      <div class="sub-container" id="sub-container-o">
+        <div class="big-0">0</div>
+        <div class="text-below">Registered</div>
+      </div>
+      <div class="sub-container" id="sub-container-attended">
+        <div class="big-attended">0</div>
+        <div class="text-below">Attended</div>
+      </div>
+      <!-- Export Button Dropdown (Initially hidden) -->
+      <div class="sub-container" id="sub-container-export" style="display: none;">
+        <button class="export-button" onclick="toggleExportDropdown()">Export &#9662;</button>
+        <div class="export-dropdown-content" id="exportDropdown">
+          <a href="#" id="export-pdf">PDF</a>
+          <a href="#" id="export-csv">CSV</a>
+          <a href="#" id="export-excel">Excel</a>
+        </div>
+      </div>
+      <div class="sub-container" id="sub-container-qr" style="display: none; cursor: pointer;">
+        <div class="text-below">Scan QR</div>
+      </div>
+    </div>
+
+    <div class="top-container">
+      <div class="left-content">
+        <a href="home.html" style="display: flex; align-items: center; text-decoration: none; color: inherit;">
+          <img src="picstest/raw_logo.png" alt="Logo" class="logo">
+          <h6>PAWS UP</h6>
+        </a>
+      </div>
+      
+      <div class="top-content">
+        <h1>
+          <a href="home.html" style="text-decoration: none; color: #002363">Home</a>
+        </h1>
+        <h2>
+          <a href="post.html" style="text-decoration: none; color: #002360">Post</a>
+        </h2>
+        <h3>
+          <a href="event.html" style="text-decoration: none; color: #fff">Event</a>
+        </h3>
+      </div>
+      <div class="right-content">
+        <div id="profileIcon" class="profile-icon" onclick="toggleDropdown()"></div>
+        <div class="dropdown-menu" id="dropdownMenu">
+          <a href="profile.html">Profile</a>
+          <a href="index.html" id="logout-link">Logout</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QR Scanner Popup -->
+  <div id="qrScannerPopup" class="popup">
+    <div class="qr-scanner-container">
+      <button class="qr-popup-close" onclick="closeQrScanner()">X</button>
+      <div class="scanner-message">Please scan the QR code.</div>
+      <div id="camera-preview"></div>
+      <div id="camera-selection">
+        <label for="cameraSelect">Choose Camera:</label>
+        <select id="cameraSelect"></select>
+      </div>
+      <div class="loader" id="scanner-loader"></div>
+      <div id="scanner-error" style="color: red; margin-top: 10px;"></div>
+    </div>
+  </div>
+
+  <!-- Confirmation Popup -->
+  <div id="confirmationPopup">
+    <div class="popup-content">
+      <p>Are you sure you want to close registration?</p>
+      <button id="confirmClose">Yes</button>
+      <button id="cancelClose">No</button>
+    </div>
+  </div>
+
+  <!-- Snackbar for notifications -->
+  <div id="snackbar"></div>
+
+  <!-- Firebase and QR Scanner setup -->
+  <script src="https://www.gstatic.com/firebasejs/8.3.3/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.3.3/firebase-firestore.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.3.3/firebase-auth.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html5-qrcode/minified/html5-qrcode.min.js"></script>
+  
+  <!-- External Libraries for Export Functionality -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.23/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+  <script>
+    // Your Firebase configuration
+    var firebaseConfig = {
+      apiKey: "AIzaSyAj_kplUzi9kAHOOszUgWnYtd0YHLw-6WA",
+      authDomain: "fir-cli-3e270.firebaseapp.com",
+      projectId: "fir-cli-3e270",
+      storageBucket: "fir-cli-3e270.appspot.com",
+      messagingSenderId: "371609333904",
+      appId: "1:371609333904:web:02734adc1c9e2155a92815"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    const auth = firebase.auth();
+
+    let currentEventId = null;
+    let currentEventTitle = "";
+    let isArchiveView = false; // Flag to determine if viewing archive
+
+    let html5QrCodeInstance = null; // To hold the Html5Qrcode instance
+
+    auth.onAuthStateChanged((user) => {
+      if (user) {
+        const userUid = user.uid;
+
+        const userDocRef = db.collection('admins').doc(userUid);
+        userDocRef.get().then((doc) => {
+          if (doc.exists) {
+            const userData = doc.data();
+            const profileIcon = document.getElementById("profileIcon");
+
+            const userProfilePic = userData.profileImage;
+
+            // Profile icon fallback logic
+            if (userProfilePic) {
+              profileIcon.style.backgroundImage = `url(${userProfilePic})`;
+            } else {
+              profileIcon.style.backgroundImage = `url('images/blankprof.png')`;
+            }
+          } else {
+            console.log("No such user document found.");
+            const profileIcon = document.getElementById("profileIcon");
+            profileIcon.style.backgroundImage = `url('images/blankprof.png')`;
+          }
+        }).catch((error) => {
+          console.error("Error fetching user data: ", error);
+          const profileIcon = document.getElementById("profileIcon");
+          profileIcon.style.backgroundImage = `url('images/blankprof.png')`;
+        });
+
+        fetchUserEvents(userUid);
+        updateArchiveList(userUid);
+      } else {
+        console.error("No user is authenticated.");
+      }
+    });
+
+    function fetchUserEvents(userUid) {
+      db.collection("events")
+        .where("userId", "==", userUid)
+        .get()
+        .then((snapshot) => {
+          const eventList = document.querySelector(".event-list");
+          if (snapshot.empty) {
+            console.log("No matching documents.");
+            return;
+          }
+          snapshot.forEach((doc) => {
+            const eventData = doc.data();
+            const eventItem = document.createElement("div");
+            eventItem.className = "event-list-item";
+            eventItem.textContent = eventData.title;
+            eventItem.setAttribute("data-id", doc.id);
+
+            eventItem.addEventListener("click", function () {
+              document.getElementById("sub-container-wrapper").style.display = "flex";
+              document.getElementById("sub-container-x").style.display = "flex";
+              document.getElementById("registered-users-table").style.display = "table";
+              document.getElementById("sub-container-qr").style.display = "flex";
+              document.getElementById("sub-container-export").style.display = "none"; // Hide export for regular events
+
+              eventList.querySelectorAll(".event-list-item").forEach((i) => i.classList.remove("active"));
+              this.classList.add("active");
+
+              currentEventId = doc.id;
+              currentEventTitle = eventData.title; // Store current event title
+              isArchiveView = false; // Not viewing archive
+
+              showEventContainer(doc.id, eventData, false);
+            });
+
+            eventList.appendChild(eventItem);
+          });
+        })
+        .catch((error) => {
+          console.error("Error fetching events: ", error);
+        });
+    }
+
+    function showEventContainer(eventId, eventData, isArchive) {
+      var registeredUsersTable = document.getElementById("registered-users");
+      registeredUsersTable.innerHTML = "";
+      fetchRegisteredUsersRealtime(eventId, registeredUsersTable, isArchive);
+      updateRegisteredCountRealtime(eventId, isArchive);
+
+      if (isArchive) {
+        document.getElementById("sub-container-x").style.display = "none";
+        document.getElementById("sub-container-qr").style.display = "none";
+        document.getElementById("sub-container-export").style.display = "flex"; // Show export for archive
+      } else {
+        document.getElementById("sub-container-x").style.display = "flex";
+        document.getElementById("sub-container-qr").style.display = "flex";
+        document.getElementById("sub-container-export").style.display = "none"; // Hide export for regular events
+      }
+
+      isArchiveView = isArchive; // Update the archive view flag
+    }
+
+    function fetchRegisteredUsersRealtime(eventId, registeredUsersTable, isArchive) {
+      const collectionPath = isArchive ? "archives" : "events";
+      db.collection(collectionPath)
+        .doc(eventId)
+        .collection("registered_users")
+        .onSnapshot(
+          (snapshot) => {
+            registeredUsersTable.innerHTML = "";
+            snapshot.forEach((doc) => {
+              const userData = doc.data();
+              const userDetailsRow = document.createElement("tr");
+              userDetailsRow.innerHTML = `
+                <td>${userData.firstName} ${userData.lastName}</td>
+                <td>${userData.section}</td>
+                <td>${userData.department}</td>
+                <td>${userData.email}</td>
+                <td>${userData.studentId}</td>
+                <td>${userData.attended ? "Attended" : ""}</td>`;
+              registeredUsersTable.appendChild(userDetailsRow);
+            });
+          },
+          (error) => {
+            console.error("Error fetching registered users: ", error);
+          }
+        );
+    }
+
+    function updateRegisteredCountRealtime(eventId, isArchive) {
+      const collectionPath = isArchive ? "archives" : "events";
+      db.collection(collectionPath)
+        .doc(eventId)
+        .collection("registered_users")
+        .onSnapshot(
+          (snapshot) => {
+            const registeredCount = snapshot.size;
+            const attendedCount = snapshot.docs.filter(doc => doc.data().attended).length;
+            document.querySelector(".big-0").textContent = registeredCount;
+            document.querySelector(".big-attended").textContent = attendedCount;
+          },
+          (error) => {
+            console.error("Error counting registered users: ", error);
+          }
+        );
+    }
+
+    document.getElementById("sub-container-qr").addEventListener("click", function () {
+      document.getElementById("qrScannerPopup").style.display = "flex";
+      startQrScanner();
+    });
+
+    function startQrScanner() {
+      document.getElementById("scanner-error").textContent = "";
+      document.getElementById("scanner-loader").style.display = "block";
+      document.getElementById("camera-selection").style.display = "none";
+      document.getElementById("camera-preview").innerHTML = "";
+
+      // Initialize Html5Qrcode instance if not already done
+      if (!html5QrCodeInstance) {
+        html5QrCodeInstance = new Html5Qrcode("camera-preview");
+      }
+
+      Html5Qrcode.getCameras()
+        .then((cameras) => {
+          if (cameras && cameras.length > 0) {
+            if (cameras.length > 1) {
+              populateCameraSelection(cameras);
+              document.getElementById("camera-selection").style.display = "block";
+            }
+            document.getElementById("scanner-loader").style.display = "none";
+            // Start scanning with the first camera
+            startScanning(cameras[0].id);
+          } else {
+            showSnackbar("No cameras found on this device.");
+            document.getElementById("qrScannerPopup").style.display = "none";
+          }
+        })
+        .catch((err) => {
+          console.error("Error getting cameras:", err);
+          showSnackbar("Error accessing cameras. Please check your permissions.");
+          document.getElementById("qrScannerPopup").style.display = "none";
+        });
+    }
+
+    function populateCameraSelection(cameras) {
+      const cameraSelect = document.getElementById("cameraSelect");
+      cameraSelect.innerHTML = "";
+      cameras.forEach((camera, index) => {
+        const option = document.createElement("option");
+        option.value = camera.id;
+        option.text = camera.label || `Camera ${index + 1}`;
+        cameraSelect.appendChild(option);
+      });
+
+      cameraSelect.addEventListener("change", function () {
+        const selectedCameraId = this.value;
+        restartScanning(selectedCameraId);
+      });
+    }
+
+    function startScanning(cameraId) {
+      html5QrCodeInstance.start(
+        { deviceId: { exact: cameraId } },
+        { fps: 10, qrbox: 250 },
+        (decodedText) => {
+          console.log(`QR Code scanned: ${decodedText}`);
+          html5QrCodeInstance.stop()
+            .then(() => {
+              document.getElementById("qrScannerPopup").style.display = "none";
+              onQrCodeScanned(decodedText);
+              html5QrCodeInstance.clear().catch(err => {
+                console.error("Failed to clear QR code scanner:", err);
+              });
+              html5QrCodeInstance = null; // Reset instance
+            })
+            .catch((err) => {
+              console.error("Failed to stop the QR code scanner:", err);
+              document.getElementById("qrScannerPopup").style.display = "none";
+              html5QrCodeInstance = null; // Reset instance even on failure
+            });
+        },
+        (errorMessage) => {
+          // Optionally handle scanning errors here
+          console.log(`QR Code scanning error: ${errorMessage}`);
+        }
+      ).catch((err) => {
+        console.error("Unable to start the QR code scanner:", err);
+        showSnackbar("Unable to access camera. Please allow camera permissions.");
+        document.getElementById("qrScannerPopup").style.display = "none";
+        html5QrCodeInstance = null; // Reset instance on failure
+      });
+    }
+
+    function restartScanning(cameraId) {
+      if (html5QrCodeInstance) {
+        html5QrCodeInstance.stop()
+          .then(() => {
+            return html5QrCodeInstance.start(
+              { deviceId: { exact: cameraId } },
+              { fps: 10, qrbox: 250 },
+              (decodedText) => {
+                console.log(`QR Code scanned: ${decodedText}`);
+                html5QrCodeInstance.stop()
+                  .then(() => {
+                    document.getElementById("qrScannerPopup").style.display = "none";
+                    onQrCodeScanned(decodedText);
+                    html5QrCodeInstance.clear().catch(err => {
+                      console.error("Failed to clear QR code scanner:", err);
+                    });
+                    html5QrCodeInstance = null; // Reset instance
+                  })
+                  .catch((err) => {
+                    console.error("Failed to stop the QR code scanner:", err);
+                    document.getElementById("qrScannerPopup").style.display = "none";
+                    html5QrCodeInstance = null; // Reset instance even on failure
+                  });
+              },
+              (errorMessage) => {
+                console.log(`QR Code scanning error: ${errorMessage}`);
+              }
+            );
+          })
+          .catch((err) => {
+            console.error("Error stopping the QR code scanner:", err);
+          });
+      }
+    }
+
+    function onQrCodeScanned(qrData) {
+      try {
+        const scannedData = JSON.parse(qrData);
+        const eventId = scannedData.eventId.trim();
+        const studentId = String(scannedData.studentId).trim();
+
+        console.log("Scanned eventId:", eventId);
+        console.log("Scanned studentId:", studentId);
+
+        if (eventId !== currentEventId) {
+          console.log("Scanned QR code is for a different event.");
+          showSnackbar("This QR code is not for the current event.");
+          return;
+        }
+
+        const registeredUsersRef = db.collection("events")
+          .doc(eventId)
+          .collection("registered_users");
+
+        registeredUsersRef.where("studentId", "==", studentId).limit(1).get()
+          .then((querySnapshot) => {
+            if (!querySnapshot.empty) {
+              const doc = querySnapshot.docs[0];
+              const userData = doc.data();
+              console.log("Document found in Firestore for studentId:", studentId);
+
+              if (userData.attended) {
+                console.log("Attendance already marked for studentId:", studentId);
+                showSnackbar("Attendance already marked for this student.");
+              } else {
+                doc.ref.update({
+                  attended: true,
+                })
+                .then(() => {
+                  console.log("Attendance marked successfully.");
+                  showSnackbar("Attendance marked successfully.");
+                  fetchRegisteredUsersRealtime(
+                    eventId,
+                    document.getElementById("registered-users"),
+                    false
+                  );
+                })
+                .catch((error) => {
+                  console.error("Error updating attendance:", error);
+                  showSnackbar("Error updating attendance.");
+                });
+              }
+            } else {
+              console.log("Student ID not found:", studentId);
+              showSnackbar("Student ID not found.");
+            }
+          })
+          .catch((error) => {
+            console.error("Error retrieving document:", error);
+            showSnackbar("Error retrieving document.");
+          });
+      } catch (error) {
+        console.error("Error parsing QR data:", error);
+        showSnackbar("Invalid QR code.");
+      }
+    }
+
+    function closeQrScanner() {
+      if (html5QrCodeInstance) {
+        html5QrCodeInstance.stop()
+          .then(() => {
+            console.log("QR code scanner stopped successfully.");
+            html5QrCodeInstance.clear().catch(err => {
+              console.error("Failed to clear QR code scanner:", err);
+            });
+            html5QrCodeInstance = null; // Reset instance
+            document.getElementById("qrScannerPopup").style.display = "none";
+          })
+          .catch((err) => {
+            console.error("Failed to stop the QR code scanner:", err);
+            html5QrCodeInstance = null; // Reset instance even on failure
+            document.getElementById("qrScannerPopup").style.display = "none";
+          });
+      } else {
+        document.getElementById("qrScannerPopup").style.display = "none";
+      }
+    }
+
+    // Cleanup QR Scanner on page unload
+    window.addEventListener('beforeunload', () => {
+      if (html5QrCodeInstance) {
+        html5QrCodeInstance.stop().then(() => {
+          html5QrCodeInstance.clear().catch(err => {
+            console.error("Error clearing QR code scanner on unload:", err);
+          });
+        }).catch((err) => {
+          console.error("Error stopping QR code scanner on unload:", err);
+        });
+      }
+    });
+
+    function toggleDropdown() {
+      var dropdown = document.getElementById("dropdownMenu");
+      dropdown.style.display = dropdown.style.display === "block" ? "none" : "block";
+    }
+
+    // Export Buttons Event Listeners
+    document.getElementById("export-pdf").addEventListener("click", function (e) {
+      e.preventDefault();
+      exportToPDF();
+      toggleExportDropdown(); // Close dropdown after action
+    });
+
+    document.getElementById("export-csv").addEventListener("click", function (e) {
+      e.preventDefault();
+      exportToCSV();
+      toggleExportDropdown(); // Close dropdown after action
+    });
+
+    document.getElementById("export-excel").addEventListener("click", function (e) {
+      e.preventDefault();
+      exportToExcel();
+      toggleExportDropdown(); // Close dropdown after action
+    });
+
+    // Toggle Export Dropdown
+    function toggleExportDropdown() {
+      var dropdown = document.getElementById("exportDropdown");
+      dropdown.style.display = dropdown.style.display === "block" ? "none" : "block";
+    }
+
+    window.onclick = function (event) {
+      if (!event.target.matches(".profile-icon") && !event.target.matches(".export-button")) {
+        var dropdowns = document.getElementsByClassName("dropdown-menu");
+        for (var i = 0; i < dropdowns.length; i++) {
+          dropdowns[i].style.display = "none";
+        }
+        var exportDropdowns = document.getElementsByClassName("export-dropdown-content");
+        for (var i = 0; i < exportDropdowns.length; i++) {
+          exportDropdowns[i].style.display = "none";
+        }
+      }
+    };
+
+    window.onload = function () {
+      // Initially, export button is hidden
+
+      var user = firebase.auth().currentUser;
+      if (user) {
+        updateArchiveList(user.uid);
+      }
+
+      var archiveText = document.querySelector(".archive-text");
+      if (archiveText) {
+        archiveText.addEventListener("click", function () {
+          const archiveItems = document.querySelector(".archive-items");
+          const arrow = document.querySelector(".arrow");
+          this.classList.toggle("archive-expanded");
+          if (this.classList.contains("archive-expanded")) {
+            archiveItems.style.display = "block";
+            arrow.style.transform = "rotate(180deg)";
+          } else {
+            archiveItems.style.display = "none";
+            arrow.style.transform = "rotate(0deg)";
+          }
+        });
+      }
+
+      var logoutLink = document.getElementById("logout-link");
+      if (logoutLink) {
+        logoutLink.addEventListener("click", function (event) {
+          event.preventDefault();
+          firebase.auth().signOut().then(function () {
+            window.location.href = "index.html";
+          }).catch(function (error) {
+            console.error("Error signing out:", error);
+          });
+        });
+      }
+
+      var subContainerX = document.getElementById("sub-container-x");
+      if (subContainerX) {
+        subContainerX.addEventListener("click", function () {
+          document.getElementById("confirmationPopup").style.display = "block";
+        });
+      }
+
+      var confirmClose = document.getElementById("confirmClose");
+      if (confirmClose) {
+        confirmClose.addEventListener("click", function () {
+          const activeEvent = document.querySelector(".event-list-item.active");
+          if (activeEvent) {
+            const eventId = activeEvent.getAttribute("data-id");
+            closeRegistration(eventId);
+          }
+          document.getElementById("confirmationPopup").style.display = "none";
+        });
+      }
+
+      var cancelClose = document.getElementById("cancelClose");
+      if (cancelClose) {
+        cancelClose.addEventListener("click", function () {
+          document.getElementById("confirmationPopup").style.display = "none";
+        });
+      }
+    };
+
+    function closeRegistration(eventId) {
+      db.collection("events").doc(eventId).get().then((doc) => {
+        if (doc.exists) {
+          const eventData = doc.data();
+          archiveEvent(eventId, eventData);
+        } else {
+          console.error(`Event ${eventId} does not exist.`);
+          showSnackbar("Event does not exist.");
+        }
+      }).catch((error) => {
+        console.error("Error fetching event: ", error);
+        showSnackbar("Error fetching event.");
+      });
+    }
+
+    function archiveEvent(eventId, eventData) {
+      db.collection("archives").doc(eventId).get().then((docSnapshot) => {
+        if (docSnapshot.exists) {
+          showSnackbar("Event is already archived.");
+        } else {
+          db.collection("archives").doc(eventId).set({
+            ...eventData,
+            deletedAt: firebase.firestore.FieldValue.serverTimestamp(),
+          }).then(() => {
+            db.collection("events").doc(eventId).collection("registered_users").get().then((snapshot) => {
+              const batch = db.batch();
+              snapshot.forEach((doc) => {
+                const userRef = db.collection("archives").doc(eventId).collection("registered_users").doc(doc.id);
+                batch.set(userRef, doc.data());
+              });
+
+              return batch.commit();
+            }).then(() => {
+              return db.collection("events").doc(eventId).delete();
+            }).then(() => {
+              updateArchiveList();
+              showSnackbar("Event archived successfully.");
+              location.reload();
+            }).catch((error) => {
+              console.error("Error archiving event: ", error);
+              showSnackbar("Error archiving event.");
+            });
+          }).catch((error) => {
+            console.error("Error archiving event: ", error);
+            showSnackbar("Error archiving event.");
+          });
+        }
+      });
+    }
+
+    function updateArchiveList(userUid) {
+      if (!userUid) {
+        console.error("User UID is not defined. Cannot fetch archived events.");
+        return;
+      }
+
+      const archiveList = document.querySelector(".archive-items");
+      archiveList.innerHTML = "";
+
+      db.collection("archives")
+        .where("userId", "==", userUid)
+        .orderBy("deletedAt", "desc")
+        .get()
+        .then((snapshot) => {
+          if (snapshot.empty) {
+            console.log("No archived events found for this user.");
+            return;
+          }
+
+          snapshot.forEach((doc) => {
+            const eventData = doc.data();
+            const eventId = doc.id;
+
+            const archiveItem = document.createElement("div");
+            archiveItem.className = "archive-item";
+            archiveItem.textContent = eventData.title;
+
+            archiveItem.addEventListener("click", function () {
+              document.getElementById("sub-container-wrapper").style.display = "flex";
+              document.getElementById("sub-container-x").style.display = "none";
+              document.getElementById("registered-users-table").style.display = "table";
+              document.getElementById("sub-container-qr").style.display = "none";
+              document.getElementById("sub-container-export").style.display = "flex"; // Show export for archive
+              showEventContainer(eventId, eventData, true);
+              currentEventTitle = eventData.title; // Update current event title
+              isArchiveView = true; // Viewing archive
+            });
+
+            archiveList.appendChild(archiveItem);
+          });
+        })
+        .catch((error) => {
+          console.error("Error fetching archived events: ", error);
+        });
+    }
+
+    function showSnackbar(message) {
+      var snackbar = document.getElementById("snackbar");
+      snackbar.textContent = message;
+      snackbar.className = "show";
+      setTimeout(function () {
+        snackbar.className = snackbar.className.replace("show", "");
+      }, 3000);
+    }
+
+    // Placeholder for generateQrCode function
+    function generateQrCode(eventId, studentId) {
+      return Promise.resolve('https://example.com/qr-code.png');
+    }
+
+    // Function to send QR code via email
+    function sendQrCodeEmail(email, eventId, studentId) {
+      generateQrCode(eventId, studentId).then(qrCodeUrl => {
+        fetch('https://us-central1-fir-cli-3e270.cloudfunctions.net/sendQrCodeEmail', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            email: email,
+            eventId: eventId,
+            qrCodeUrl: qrCodeUrl
+          }),
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (data.message) {
+            console.log(data.message);
+            showSnackbar('Email sent successfully!');
+          } else {
+            console.error('Error:', data.error);
+            showSnackbar('Error sending email.');
+          }
+        })
+        .catch((error) => {
+          console.error('Error:', error);
+          showSnackbar('Error sending email.');
+        });
+      }).catch(error => {
+        console.error('Error generating QR code:', error);
+      });
+    }
+
+    // Automatically send QR code after user registration
+    function registerUserForEvent(eventId, userData) {
+      const registeredUsersRef = db.collection('events').doc(eventId).collection('registered_users');
+
+      registeredUsersRef.add({
+        ...userData,
+        studentId: String(userData.studentId).trim()
+      })
+        .then(() => {
+          console.log('User registered successfully.');
+          sendQrCodeEmail(userData.email, eventId, userData.studentId);
+        })
+        .catch(error => {
+          console.error('Error registering user:', error);
+        });
+    }
+
+    // Export Functions
+    function exportToPDF() {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+
+      // Add event title
+      doc.setFontSize(18);
+      doc.text(currentEventTitle, 14, 22);
+
+      // Define the columns for the table
+      const columns = [
+        { header: "Name", dataKey: "name" },
+        { header: "Section", dataKey: "section" },
+        { header: "Department", dataKey: "department" },
+        { header: "Email", dataKey: "email" },
+        { header: "Student ID", dataKey: "studentId" },
+        { header: "Attended", dataKey: "attended" },
+      ];
+
+      // Fetch table data
+      const table = document.getElementById("registered-users");
+      const rows = [];
+      const tableRows = table.querySelectorAll("tr");
+      tableRows.forEach((row) => {
+        const cols = row.querySelectorAll("td");
+        const rowData = {};
+        rowData.name = cols[0].textContent;
+        rowData.section = cols[1].textContent;
+        rowData.department = cols[2].textContent;
+        rowData.email = cols[3].textContent;
+        rowData.studentId = cols[4].textContent;
+        rowData.attended = cols[5].textContent || "No";
+        rows.push(rowData);
+      });
+
+      // Add the table using autoTable
+      doc.autoTable({
+        startY: 30,
+        head: [columns.map(col => col.header)],
+        body: rows.map(row => columns.map(col => row[col.dataKey])),
+        styles: { halign: 'left' },
+        headStyles: { fillColor: [0, 35, 99], textColor: 255 },
+        theme: 'striped',
+        columnStyles: {
+          // Define column widths if necessary
+          name: { cellWidth: 40 },
+          section: { cellWidth: 20 },
+          department: { cellWidth: 30 },
+          email: { cellWidth: 50 },
+          studentId: { cellWidth: 30 },
+          attended: { cellWidth: 20 },
+        },
+      });
+
+      // Save the PDF
+      doc.save(`${currentEventTitle}_registered_users.pdf`);
+    }
+
+    function exportToCSV() {
+      const table = document.getElementById("registered-users");
+      const rows = Array.from(table.querySelectorAll("tr"));
+      const csvContent = [];
+
+      // Add event title
+      csvContent.push([currentEventTitle]);
+
+      // Add headers
+      const headers = Array.from(table.querySelectorAll("th")).map(th => th.textContent);
+      csvContent.push(headers);
+
+      // Add rows
+      rows.forEach(row => {
+        const cols = Array.from(row.querySelectorAll("td")).map(td => td.textContent);
+        csvContent.push(cols);
+      });
+
+      // Convert to CSV string
+      const csvString = csvContent.map(e => e.join(",")).join("\n");
+
+      // Create a blob and trigger download
+      const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement("a");
+      const url = URL.createObjectURL(blob);
+      link.setAttribute("href", url);
+      link.setAttribute("download", `${currentEventTitle}_registered_users.csv`);
+      link.style.visibility = 'hidden';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function exportToExcel() {
+      const table = document.getElementById("registered-users");
+      const wb = XLSX.utils.book_new();
+      const ws_data = [];
+
+      // Add event title
+      ws_data.push([currentEventTitle]);
+
+      // Add headers
+      const headers = Array.from(table.querySelectorAll("th")).map(th => th.textContent);
+      ws_data.push(headers);
+
+      // Add rows
+      const rows = Array.from(table.querySelectorAll("tr"));
+      rows.forEach(row => {
+        const cols = Array.from(row.querySelectorAll("td")).map(td => td.textContent);
+        ws_data.push(cols);
+      });
+
+      const ws = XLSX.utils.aoa_to_sheet(ws_data);
+      XLSX.utils.book_append_sheet(wb, ws, "Registered Users");
+      XLSX.writeFile(wb, `${currentEventTitle}_registered_users.xlsx`);
+    }
+  </script>
+</body>
+</html>
+
